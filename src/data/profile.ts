@@ -69,6 +69,8 @@ export const profile = {
     { label: "Data analytics", detail: "Turning raw data into something a decision can rest on" },
   ] satisfies FocusArea[],
   availability: "Open to internships, placement opportunities, and AI-driven product roles.",
+  /** The availability line, short enough for the hero's mono status line. */
+  status: "open to internships and AI product roles",
   goals: ["Internship", "Placement opportunities", "AI-driven product roles"],
   contact: {
     channels: contactChannels,

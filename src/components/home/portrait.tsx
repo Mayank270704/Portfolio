@@ -16,12 +16,10 @@ interface PortraitProps {
 /**
  * The hero portrait.
  *
- * The cutout is composed into the page rather than framed by it: a soft halo
- * behind, a hairline the figure stands on, and a mask that dissolves the
- * photograph's bottom crop into the ground. Because the ground colour travels
- * from white to near-black as you scroll, the fade goes to transparent rather
- * than to a colour — so the figure stays seated in the scene at every stage of
- * the journey.
+ * The cutout is composed into the page rather than framed by it: a soft mint
+ * halo behind, a rim light from the neural field, a hairline the figure
+ * stands on, and a mask that dissolves the photograph's bottom crop into the
+ * ground.
  *
  * Pointer response is inertial and deliberately small: a few pixels of
  * translation and under a degree of rotation, with three layers moving by
@@ -97,12 +95,11 @@ export function Portrait({ available, alt }: PortraitProps) {
   }, [interactive]);
 
   return (
-    <div ref={scope} className="relative isolate mx-auto w-full max-w-[30rem] lg:max-w-none">
+    <div ref={scope} className="relative isolate mx-auto w-full max-w-[30rem] lg:max-w-[28rem]">
       <div className="relative aspect-[1/1.12] w-full">
         {/* Light behind the subject. Moves furthest, so it reads as depth. */}
         <div
           data-portrait-halo
-          data-hero-halo
           aria-hidden
           className="pointer-events-none absolute inset-[-22%] -z-20 will-change-transform"
           style={{ background: "var(--portrait-halo)" }}
@@ -115,8 +112,8 @@ export function Portrait({ available, alt }: PortraitProps) {
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 will-change-transform"
         >
-          <div className="absolute left-1/2 top-[6%] aspect-square w-[78%] -translate-x-1/2 rounded-full border border-line" />
-          <div className="absolute left-1/2 top-[16%] aspect-square w-[58%] -translate-x-1/2 rounded-full border border-line" />
+          <div className="absolute left-1/2 top-[6%] aspect-square w-[78%] -translate-x-1/2 rounded-full border border-accent/10" />
+          <div className="absolute left-1/2 top-[16%] aspect-square w-[58%] -translate-x-1/2 rounded-full border border-dashed border-accent/15" />
         </div>
 
         <div
@@ -129,14 +126,20 @@ export function Portrait({ available, alt }: PortraitProps) {
               src={PORTRAIT_ASSET}
               alt={alt}
               fill
-              priority
-              sizes="(max-width: 1024px) 78vw, 42vw"
+              // The hero only shows the portrait from lg up. Lazy loading keeps
+              // phones (where its column is display:none) from downloading it;
+              // on desktop it is in view at once, so it still starts straight
+              // away, and at high priority.
+              loading="lazy"
+              fetchPriority="high"
+              sizes="(max-width: 1024px) 1px, 34vw"
               className="object-contain object-bottom"
-              // Dissolves the photograph's bottom crop into whatever the ground
-              // currently is, instead of ending on a hard cut.
+              // Dissolves the photograph's bottom crop into the ground instead
+              // of ending on a hard cut, with a mint rim light from the field.
               style={{
-                maskImage: "linear-gradient(to bottom, #000 82%, transparent 99%)",
-                WebkitMaskImage: "linear-gradient(to bottom, #000 82%, transparent 99%)",
+                maskImage: "linear-gradient(to bottom, #000 78%, transparent 99%)",
+                WebkitMaskImage: "linear-gradient(to bottom, #000 78%, transparent 99%)",
+                filter: "drop-shadow(0 0 40px #7df9c433) drop-shadow(0 0 2px #7df9c455)",
               }}
             />
           ) : (
