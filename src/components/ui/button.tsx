@@ -17,9 +17,9 @@ type ButtonProps =
   | (BaseProps & { href?: undefined; external?: never } & React.ButtonHTMLAttributes<HTMLButtonElement>);
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-on-accent hover:bg-accent-bright shadow-[var(--shadow-accent)]",
-  outline: "border border-line-strong bg-surface text-fg hover:border-accent/60 hover:bg-raised",
-  quiet: "text-fg-muted hover:text-fg",
+  primary: "bg-accent text-on-accent hover:bg-accent-bright hover:shadow-[var(--shadow-accent)]",
+  outline: "border border-line-strong bg-transparent text-fg hover:border-accent/70 hover:text-accent",
+  quiet: "text-fg-muted hover:text-accent",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -30,7 +30,7 @@ const sizeClasses: Record<ButtonSize, string> = {
 
 export function Button({ variant = "primary", size = "md", className, children, ...rest }: ButtonProps) {
   const classes = cn(
-    "inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-tight transition-colors duration-300 disabled:pointer-events-none disabled:opacity-45",
+    "group/button inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-tight transition-[background-color,border-color,color,box-shadow] duration-300 disabled:pointer-events-none disabled:opacity-45",
     variantClasses[variant],
     sizeClasses[size],
     className,

@@ -1,19 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Sora, Manrope, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import { SiteBackground } from "@/components/background/site-background";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SkipLink } from "@/components/layout/skip-link";
 import { SmoothScroll } from "@/components/providers/smooth-scroll";
-import { ScrollStage } from "@/components/providers/scroll-stage";
+import { CustomCursor } from "@/components/motion/custom-cursor";
 import { StructuredData } from "@/components/seo/structured-data";
 import { profile } from "@/data/profile";
 import { ogImage, siteUrl, siteName } from "@/lib/site";
 import "./globals.css";
 
-const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap" });
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-code", display: "swap" });
+// All three are variable fonts: one file each covers every weight in use.
+const display = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+const sans = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono-code",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -59,17 +72,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // The top of every page is the bright end of the scroll journey.
-  themeColor: "#fcfbf8",
-  colorScheme: "light dark",
+  themeColor: "#07090c",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
-      data-stage="light"
-      className={`${sora.variable} ${manrope.variable} ${mono.variable}`}
+      className={`dark ${display.variable} ${sans.variable} ${mono.variable}`}
+      style={{ backgroundColor: "#07090c" }}
       suppressHydrationWarning
     >
       <body>
@@ -83,7 +95,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SkipLink />
         <SiteBackground />
         <SmoothScroll />
-        <ScrollStage />
+        <CustomCursor />
         <SiteHeader />
         <main id="main" className="relative">
           {children}

@@ -1,50 +1,45 @@
 @theme {
   /*
-   * `void` is the ground. Its value here is the top of the page — bright,
-   * warm white — and ScrollStage overwrites it on the root element as the
-   * visitor scrolls, all the way to near-black. Every other colour is either
-   * an alpha over the ground or a member of a stage palette, so the whole
-   * environment moves with it instead of one background changing underneath
-   * fixed colours.
+   * Neural Field palette. The ground is fixed near-black from the top of the
+   * page to the bottom; motion comes from the hero network, not the colours.
+   *
+   * Contrast on --color-void (#07090c):
+   *   fg         #e8eef2  16.9:1
+   *   fg-muted   #a9b4bc   9.6:1
+   *   fg-subtle  #8a979f   6.6:1  (the floor for small text)
+   *   accent     #7df9c4  15.4:1
    */
-  --color-void: #fcfbf8;
-
-  /* Alpha-over-ground, so surfaces stay correct at every point of the journey. */
+  --color-void: #07090c;
+  --color-surface: #0c1116;
+  --color-raised: #111820;
   /*
    * Image/media well. Named "well" rather than "base" on purpose: Tailwind
    * resolves text-* against both --text-* and --color-*, so a --color-base
    * token silently turns the text-base font-size utility into a colour.
    */
-  --color-well: rgb(18 21 27 / 0.05);
-  --color-surface: rgb(18 21 27 / 0.035);
-  --color-raised: rgb(18 21 27 / 0.07);
-  --color-line: rgb(18 21 27 / 0.12);
-  --color-line-strong: rgb(18 21 27 / 0.24);
+  --color-well: #0a0e12;
+  --color-line: #172026;
+  --color-line-strong: #2a343b;
 
-  --color-fg: #14171c;
-  --color-fg-muted: #4d545e;
-  --color-fg-subtle: #7a818b;
+  --color-fg: #e8eef2;
+  --color-fg-muted: #a9b4bc;
+  --color-fg-subtle: #8a979f;
 
-  --color-accent: #2c46cf;
-  --color-accent-bright: #1b32ad;
-  --color-accent-deep: #14227e;
-  /*
-   * Label colour on an accent fill. Kept separate from the ground: the ground
-   * travels through mid-grey, and mid-grey on an accent chip is unreadable.
-   */
-  --color-on-accent: #ffffff;
+  --color-accent: #7df9c4;
+  --color-accent-bright: #c6ffe6;
+  --color-accent-deep: #2fbf8a;
+  --color-on-accent: #07090c;
 
-  --color-signal-positive: #1c7f5f;
-  --color-signal-caution: #8a6410;
-  --color-signal-critical: #b03d33;
+  --color-signal-positive: #7df9c4;
+  --color-signal-caution: #f2c46d;
+  --color-signal-critical: #ff7b72;
 
-  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-code), ui-monospace, SFMono-Regular, monospace;
 
-  --text-eyebrow: 0.6875rem;
-  --text-eyebrow--line-height: 1;
-  --text-eyebrow--letter-spacing: 0.22em;
+  --text-eyebrow: 0.8125rem;
+  --text-eyebrow--line-height: 1.2;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -53,54 +48,17 @@
 }
 
 :root {
-  --shell-max: 76rem;
-  --header-h: 4.25rem;
-  --grid-line: rgb(18 21 27 / 0.05);
-  --glow-accent: 44 70 207;
+  --shell-max: 80rem;
+  --header-h: 4.5rem;
+  --grid-line: rgb(125 249 196 / 0.035);
+  /* The accent as bare channels, for rgb(var(--glow-accent) / alpha). */
+  --glow-accent: 125 249 196;
   --scroll-progress: 0;
-  /* Written by ScrollStage; 0 at the top of the document, 1 at the bottom. */
-  --stage-progress: 0;
-  --shadow-accent: 0 0 0 1px rgb(44 70 207 / 0.24), 0 18px 40px -20px rgb(44 70 207 / 0.6);
+  --shadow-accent: 0 0 0 1px rgb(125 249 196 / 0.3), 0 18px 44px -18px rgb(125 249 196 / 0.55);
   --portrait-halo: radial-gradient(
     58% 52% at 52% 40%,
-    rgb(44 70 207 / 0.16),
-    rgb(44 70 207 / 0) 68%
-  );
-  color-scheme: light;
-}
-
-/*
- * The dark half of the journey. ScrollStage sets data-stage="dark" at the
- * crossover, swapping the whole palette at once so text, borders and surfaces
- * are never mid-transition against a mid-grey ground.
- */
-:root[data-stage="dark"] {
-  --grid-line: rgb(255 255 255 / 0.032);
-  --glow-accent: 143 168 255;
-  --shadow-accent: 0 0 0 1px rgb(143 168 255 / 0.32), 0 18px 40px -18px rgb(143 168 255 / 0.7);
-  --portrait-halo: radial-gradient(
-    58% 52% at 52% 40%,
-    rgb(143 168 255 / 0.2),
-    rgb(143 168 255 / 0) 68%
+    rgb(125 249 196 / 0.14),
+    rgb(125 249 196 / 0) 68%
   );
   color-scheme: dark;
-
-  --color-well: rgb(255 255 255 / 0.04);
-  --color-surface: rgb(255 255 255 / 0.045);
-  --color-raised: rgb(255 255 255 / 0.08);
-  --color-line: rgb(255 255 255 / 0.12);
-  --color-line-strong: rgb(255 255 255 / 0.26);
-
-  --color-fg: #f4f6fa;
-  --color-fg-muted: #a5aeba;
-  --color-fg-subtle: #79828f;
-
-  --color-accent: #8fa8ff;
-  --color-accent-bright: #b6c6ff;
-  --color-accent-deep: #5b78e0;
-  --color-on-accent: #080a0e;
-
-  --color-signal-positive: #46c79a;
-  --color-signal-caution: #d9a441;
-  --color-signal-critical: #e0645a;
 }

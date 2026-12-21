@@ -4,6 +4,8 @@ export type NavItem = {
   /** Two-digit ordinal used by the mobile menu and page headers. */
   index: string;
   description: string;
+  /** Lowercase label for the desktop header. Items without one stay out of it. */
+  short?: string;
 };
 
 export const homeItem: NavItem = {
@@ -21,6 +23,7 @@ export const navigation: NavItem[] = [
   {
     title: "About",
     href: "/about",
+    short: "about",
     index: "01",
     description: "Background, education, and experience",
   },
@@ -33,12 +36,14 @@ export const navigation: NavItem[] = [
   {
     title: "Projects",
     href: "/projects",
+    short: "work",
     index: "03",
     description: "Case studies with problem, approach, and result",
   },
   {
     title: "Certificates",
     href: "/certificates",
+    short: "certs",
     index: "04",
     description: "Credentials with verification links",
   },
@@ -55,6 +60,11 @@ export const navigation: NavItem[] = [
     description: "Direct lines, no forms in the way",
   },
 ];
+
+/** The desktop header's links, in reading order: work first. */
+export const headerNavigation: (NavItem & { short: string })[] = ["/projects", "/about", "/certificates"]
+  .map((href) => navigation.find((item) => item.href === href))
+  .filter((item): item is NavItem & { short: string } => Boolean(item?.short));
 
 /** Every crawlable static route, home included. */
 export const staticRoutes: NavItem[] = [homeItem, ...navigation];

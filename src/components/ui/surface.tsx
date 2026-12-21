@@ -16,7 +16,7 @@ const toneClasses = {
 
 export function Surface({ children, className, as: Tag = "div", tone = "flat" }: SurfaceProps) {
   return (
-    <Tag className={cn("rounded-2xl border backdrop-blur-xl", toneClasses[tone], className)}>
+    <Tag className={cn("rounded-[1.25rem] border", toneClasses[tone], className)}>
       {children}
     </Tag>
   );
