@@ -34,7 +34,7 @@ export default function CertificatesPage() {
           <Reveal className="grid gap-6 sm:grid-cols-2">
             {certificates.map((certificate) => (
               <div key={certificate.id} data-reveal className="h-full">
-                <CertificateCard certificate={certificate} />
+                <CertificateCard certificate={certificate} as="h2" />
               </div>
             ))}
           </Reveal>

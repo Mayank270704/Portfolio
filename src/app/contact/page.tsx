@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/page-header";
 import { Section } from "@/components/layout/section";
-import { Surface } from "@/components/ui/surface";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Button } from "@/components/ui/button";
-import { ContactChannels } from "@/components/contact/contact-channels";
 import { Reveal } from "@/components/motion/reveal";
-import { liveContactChannels, pendingContactChannels, profile } from "@/data/profile";
+import { CopyEmail } from "@/components/contact/copy-email";
+import { ContactChannels } from "@/components/contact/contact-channels";
+import { liveContactChannels, pendingContactChannels, primaryEmail, profile } from "@/data/profile";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
@@ -15,74 +12,59 @@ export const metadata: Metadata = pageMetadata({
   path: "/contact",
 });
 
+/** No form: nothing here is wired to a backend, so every line goes direct. */
 export default function ContactPage() {
-  const hasLiveChannel = liveContactChannels.length > 0;
+  const others = liveContactChannels.filter((channel) => channel.id !== "email");
 
   return (
-    <>
-      <PageHeader
-        eyebrow="Contact"
-        title="Direct lines, no forms in the way."
-        lede={profile.availability}
-        meta="06"
+    <section
+      aria-labelledby="contact-heading"
+      className="relative isolate overflow-hidden pt-[calc(var(--header-h)+4.5rem)] sm:pt-[calc(var(--header-h)+6rem)]"
+    >
+      <div
+        aria-hidden
+        className="hairline-grid pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(70%_70%_at_80%_10%,black,transparent)]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-40 -top-40 -z-10 h-[36rem] w-[36rem] rounded-full"
+        style={{ background: "radial-gradient(closest-side, rgb(var(--glow-accent) / 0.12), transparent)" }}
       />
 
-      <Section flush>
-        <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
-          <Reveal>
-            <div data-reveal>
-              {hasLiveChannel ? (
-                <ContactChannels
-                  live={liveContactChannels}
-                  pending={pendingContactChannels}
-                />
-              ) : (
-                <EmptyState
-                  eyebrow="Contact"
-                  title="Contact details are being published"
-                  body="Rather than list an address that might bounce or a profile that might move, this page waits until each destination is confirmed. Every channel below goes live the moment it is."
-                />
-              )}
+      <div className="shell">
+        <Reveal className="flex flex-col gap-10">
+          <p data-reveal className="flex items-center gap-3 font-mono text-[0.8125rem] text-accent">
+            <span aria-hidden className="pulse-dot" />
+            {profile.status}
+          </p>
+          <h1 id="contact-heading" data-reveal className="display text-[clamp(4rem,13vw,10rem)]">
+            Say hello.
+          </h1>
+          <p data-reveal className="measure text-lg leading-relaxed text-fg-muted sm:text-xl">
+            {profile.availability} The quickest way to reach me is email; I read everything.
+          </p>
+          {primaryEmail ? (
+            <div data-reveal className="pt-2">
+              <CopyEmail email={primaryEmail} />
             </div>
-          </Reveal>
+          ) : null}
+        </Reveal>
+      </div>
 
-          <div className="flex flex-col gap-6">
-            {!hasLiveChannel && pendingContactChannels.length > 0 ? (
-              <Surface tone="outline" className="flex flex-col gap-4 p-7">
-                <span className="eyebrow">Coming here</span>
-                <ul className="flex flex-col gap-3">
-                  {pendingContactChannels.map((channel) => (
-                    <li
-                      key={channel.id}
-                      className="flex items-center gap-3 text-sm text-fg-muted"
-                    >
-                      <span aria-hidden className="h-1 w-1 shrink-0 rounded-full bg-line-strong" />
-                      {channel.label}
-                    </li>
-                  ))}
-                </ul>
-              </Surface>
-            ) : null}
-
-            <Surface tone="outline" className="flex flex-col gap-4 p-7">
-              <span className="eyebrow">In the meantime</span>
-              <p className="text-sm leading-relaxed text-fg-muted">
-                The work itself is the fastest way to judge the fit. The projects section carries the
-                full case studies, and the resume page has education, focus areas, and the technical
-                ground in one place.
-              </p>
-              <div className="flex flex-wrap gap-3 pt-1">
-                <Button href="/projects" variant="outline" size="sm">
-                  View projects
-                </Button>
-                <Button href="/resume" variant="quiet" size="sm">
-                  Resume
-                </Button>
-              </div>
-            </Surface>
+      <Section>
+        <Reveal className="grid gap-10 lg:grid-cols-[0.6fr_1.4fr] lg:gap-20">
+          <div data-reveal className="flex flex-col gap-4">
+            <span className="eyebrow">elsewhere</span>
+            <p className="text-sm leading-relaxed text-fg-subtle">
+              Code on GitHub, everything else on LinkedIn.
+              {profile.location ? ` Based in ${profile.location}.` : null}
+            </p>
           </div>
-        </div>
+          <div data-reveal>
+            <ContactChannels live={others} pending={pendingContactChannels} />
+          </div>
+        </Reveal>
       </Section>
-    </>
+    </section>
   );
 }

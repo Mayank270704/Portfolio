@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { Section } from "@/components/layout/section";
 import { Button } from "@/components/ui/button";
-import { Surface } from "@/components/ui/surface";
 import { Tag } from "@/components/ui/tag";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ProjectGallery } from "@/components/projects/project-gallery";
 import { ProjectPager } from "@/components/projects/project-pager";
+import { ProjectToc, type TocItem } from "@/components/projects/project-toc";
+import { ScreenshotPlaceholder } from "@/components/projects/screenshot-placeholder";
 import { Reveal } from "@/components/motion/reveal";
 import {
   getProject,
@@ -17,6 +19,7 @@ import {
   hasCaseStudy,
   projects,
   type ProjectSection,
+  type ProjectStatus,
 } from "@/data/projects";
 import { pageMetadata } from "@/lib/site";
 
@@ -39,31 +42,72 @@ export async function generateMetadata({
   return pageMetadata({
     title: project.title,
     description:
-      project.shortDescription ?? `${project.title} — a project by Mayank Swaroop Nandan.`,
+      project.shortDescription ?? `${project.title}, a project by Mayank Swaroop Nandan.`,
     path: `/projects/${project.slug}`,
   });
 }
 
-function ProseSections({ sections }: { sections: ProjectSection[] }) {
+const STATUS_LABEL: Record<ProjectStatus, string> = {
+  shipped: "shipped",
+  "in-progress": "in progress",
+  archived: "archived",
+};
+
+/** Every body section shares this frame: mono index, heading, then content. */
+function BodySection({
+  id,
+  index,
+  title,
+  children,
+}: {
+  id: string;
+  index: number;
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
-    <>
+    <section
+      id={id}
+      aria-labelledby={`${id}-heading`}
+      data-reveal
+      className="flex scroll-mt-[calc(var(--header-h)+2rem)] flex-col gap-6 border-t border-line pt-10 first:border-t-0 first:pt-0"
+    >
+      <div className="flex items-baseline gap-4">
+        <span className="font-mono text-xs text-accent">{String(index).padStart(2, "0")}</span>
+        <h2 id={`${id}-heading`} className="text-[clamp(1.75rem,3vw,2.25rem)] tracking-[-0.03em]">
+          {title}
+        </h2>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function ProseBlocks({ sections }: { sections: ProjectSection[] }) {
+  return (
+    <div className="flex flex-col">
       {sections.map((section) => (
-        <section key={section.heading} data-reveal className="flex flex-col gap-4">
-          <h2 className="text-2xl">{section.heading}</h2>
+        <div
+          key={section.heading}
+          className="flex flex-col gap-3 border-t border-line py-6 first:border-t-0 first:pt-0"
+        >
+          <h3 className="font-mono text-sm font-medium tracking-normal text-accent">
+            {section.heading}
+          </h3>
           <p className="measure leading-relaxed text-fg-muted">{section.body}</p>
           {section.bullets && section.bullets.length > 0 ? (
             <ul className="flex flex-col gap-2 pt-1">
               {section.bullets.map((bullet) => (
-                <li key={bullet} className="flex gap-3 text-sm leading-relaxed text-fg-muted">
-                  <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                <li key={bullet} className="flex gap-3 text-[0.9375rem] leading-relaxed text-fg-muted">
+                  <span aria-hidden className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
                   {bullet}
                 </li>
               ))}
             </ul>
           ) : null}
-        </section>
+        </div>
       ))}
-    </>
+    </div>
   );
 }
 
@@ -80,193 +124,213 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const metrics = project.metrics ?? [];
   const gallery = project.gallery ?? [];
   const stack = project.stack ?? [];
-  const tags = project.tags ?? [];
   const documented = hasCaseStudy(project);
+
+  // Only sections with data get a heading and a contents entry.
+  const toc: TocItem[] = [
+    project.problem ? { id: "problem", label: "Problem" } : null,
+    project.approach ? { id: "approach", label: "Approach" } : null,
+    architecture.length > 0 ? { id: "architecture", label: "Architecture" } : null,
+    implementation.length > 0 ? { id: "implementation", label: "Implementation" } : null,
+    features.length > 0 ? { id: "features", label: "Features" } : null,
+    metrics.length > 0 ? { id: "metrics", label: "Metrics" } : null,
+    documented ? { id: "screens", label: "Screens" } : null,
+  ].filter((item): item is TocItem => item !== null);
+  const indexOf = (id: string) => toc.findIndex((item) => item.id === id) + 1;
+
+  const chips = [
+    project.role ? `role · ${project.role}` : null,
+    project.date ? `date · ${project.date}` : null,
+    project.status ? `status · ${STATUS_LABEL[project.status]}` : null,
+  ].filter((chip): chip is string => chip !== null);
 
   return (
     <>
       <PageHeader
-        eyebrow={project.category ?? "Project"}
+        eyebrow="Project"
         title={project.title}
         lede={project.shortDescription}
-        meta={project.date}
-      />
+        breadcrumb={
+          <p className="font-mono text-[0.8125rem] text-fg-subtle">
+            <span aria-hidden className="text-accent/70">{"// "}</span>
+            <Link href="/projects" className="text-accent transition-colors hover:text-accent-bright">
+              projects
+            </Link>
+            <span aria-hidden> / </span>
+            <span className="text-fg-muted">{project.slug}</span>
+          </p>
+        }
+      >
+        <div className="flex flex-col gap-6">
+          {chips.length > 0 || stack.length > 0 ? (
+            <ul aria-label="Project details" className="flex flex-wrap gap-2">
+              {chips.map((chip) => (
+                <li key={chip}>
+                  <Tag className="text-fg">{chip}</Tag>
+                </li>
+              ))}
+              {stack.map((item) => (
+                <li key={item}>
+                  <Tag className="border-accent/25 text-accent">{item}</Tag>
+                </li>
+              ))}
+            </ul>
+          ) : null}
 
-      <Section flush>
-        <Reveal className="flex flex-col gap-16">
           {links.length > 0 ? (
-            <div data-reveal className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {links.map((link, index) => (
                 <Button
                   key={link.href}
                   href={link.href}
                   external
-                  size="sm"
+                  size="md"
                   variant={index === 0 ? "primary" : "outline"}
                 >
-                  {link.label}
+                  {link.label} ↗
                 </Button>
               ))}
             </div>
           ) : null}
+        </div>
+      </PageHeader>
 
+      <Section flush>
+        <Reveal className="flex flex-col gap-16 lg:gap-24">
           {project.image ? (
-            <div data-reveal className="overflow-hidden rounded-2xl border border-line bg-well">
+            <div
+              data-reveal
+              className="edge-highlight overflow-hidden rounded-3xl border border-line bg-well"
+            >
               <Image
                 src={project.image.src}
                 alt={project.image.alt}
                 width={project.image.width}
                 height={project.image.height}
-                sizes="(max-width: 1024px) 100vw, 76rem"
+                sizes="(max-width: 1280px) 100vw, 80rem"
                 className="h-auto w-full"
-                priority
+                preload
               />
             </div>
+          ) : documented ? (
+            <div data-reveal>
+              <ScreenshotPlaceholder label={`${project.title} · cover`} aspect="aspect-[16/9] sm:aspect-[21/9]" />
+            </div>
           ) : null}
 
-          {metrics.length > 0 ? (
-            <dl data-reveal className="grid gap-8 border-y border-line py-10 sm:grid-cols-3">
-              {metrics.map((metric) => (
-                <div key={metric.label} className="flex flex-col gap-2">
-                  <dt className="eyebrow">{metric.label}</dt>
-                  <dd className="font-display text-3xl font-semibold tabular text-fg">
-                    {metric.value}
-                  </dd>
-                  {metric.note ? (
-                    <p className="text-sm leading-relaxed text-fg-muted">{metric.note}</p>
-                  ) : null}
-                </div>
-              ))}
-            </dl>
-          ) : null}
-
-          <div className="grid gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
-            <div className="flex flex-col gap-12">
-              {!documented ? (
-                <div data-reveal>
-                  <EmptyState
-                    eyebrow="Case study"
-                    title="This write-up is still being written"
-                    body="The repository is public and is the most accurate record of the work right now. The full case study — problem, approach, architecture, and result — follows here once it is written."
-                    action={
-                      project.github ? (
-                        <Button href={project.github} external variant="outline" size="sm">
-                          View the repository
-                        </Button>
-                      ) : undefined
-                    }
-                  />
-                </div>
-              ) : null}
-
-              {project.problem ? (
-                <section data-reveal className="flex flex-col gap-4">
-                  <h2 className="text-2xl">Problem</h2>
-                  <p className="measure leading-relaxed text-fg-muted">{project.problem}</p>
-                </section>
-              ) : null}
-
-              {project.approach ? (
-                <section data-reveal className="flex flex-col gap-4">
-                  <h2 className="text-2xl">Approach</h2>
-                  <p className="measure leading-relaxed text-fg-muted">{project.approach}</p>
-                </section>
-              ) : null}
-
-              {features.length > 0 ? (
-                <section data-reveal className="flex flex-col gap-5">
-                  <h2 className="text-2xl">What it does</h2>
-                  <ul className="flex flex-col gap-4">
-                    {features.map((feature, index) => (
-                      <li key={feature} className="flex gap-5">
-                        <span className="mt-1 font-mono text-[0.6875rem] tracking-[0.18em] text-accent tabular">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <span className="measure leading-relaxed text-fg-muted">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ) : null}
-
-              {architecture.length > 0 ? (
-                <div className="flex flex-col gap-12">
-                  <ProseSections sections={architecture} />
-                </div>
-              ) : null}
-
-              {implementation.length > 0 ? (
-                <div className="flex flex-col gap-12">
-                  <ProseSections sections={implementation} />
-                </div>
-              ) : null}
-
-              {gallery.length > 0 ? (
-                <section data-reveal className="flex flex-col gap-6">
-                  <h2 className="text-2xl">Screens and diagrams</h2>
-                  <ProjectGallery images={gallery} />
-                </section>
-              ) : null}
+          {!documented ? (
+            <div data-reveal>
+              <EmptyState
+                eyebrow="case study"
+                title="This write-up is still being written"
+                body="The repository is public and is the most accurate record of the work right now. The full case study (problem, approach, architecture and stack) will follow here."
+                action={
+                  project.github ? (
+                    <Button href={project.github} external variant="outline" size="sm">
+                      View the repository ↗
+                    </Button>
+                  ) : undefined
+                }
+              />
             </div>
+          ) : (
+            <div className="grid gap-12 lg:grid-cols-[13rem_1fr] lg:gap-20">
+              <aside className="hidden lg:block">
+                <div className="sticky top-[calc(var(--header-h)+2rem)]">
+                  <ProjectToc items={toc} />
+                </div>
+              </aside>
 
-            <div data-reveal className="lg:sticky lg:top-32 lg:self-start">
-              <Surface className="flex flex-col gap-7 p-7">
-                {project.role ? (
-                  <div className="flex flex-col gap-2">
-                    <span className="eyebrow">Role</span>
-                    <p className="text-sm text-fg">{project.role}</p>
-                  </div>
+              <div className="flex min-w-0 flex-col gap-14">
+                {project.problem ? (
+                  <BodySection id="problem" index={indexOf("problem")} title="Problem">
+                    <p className="measure text-lg leading-relaxed text-fg-muted">{project.problem}</p>
+                  </BodySection>
                 ) : null}
-                {project.date ? (
-                  <div className="flex flex-col gap-2">
-                    <span className="eyebrow">Timeline</span>
-                    <p className="text-sm text-fg">{project.date}</p>
-                  </div>
+
+                {project.approach ? (
+                  <BodySection id="approach" index={indexOf("approach")} title="Approach">
+                    <p className="measure text-lg leading-relaxed text-fg-muted">{project.approach}</p>
+                  </BodySection>
                 ) : null}
-                {stack.length > 0 ? (
-                  <div className="flex flex-col gap-3">
-                    <span className="eyebrow">Stack</span>
-                    <div className="flex flex-wrap gap-2">
-                      {stack.map((item) => (
-                        <Tag key={item}>{item}</Tag>
+
+                {architecture.length > 0 ? (
+                  <BodySection id="architecture" index={indexOf("architecture")} title="Architecture">
+                    <ProseBlocks sections={architecture} />
+                  </BodySection>
+                ) : null}
+
+                {implementation.length > 0 ? (
+                  <BodySection id="implementation" index={indexOf("implementation")} title="Implementation">
+                    <ProseBlocks sections={implementation} />
+                  </BodySection>
+                ) : null}
+
+                {features.length > 0 ? (
+                  <BodySection id="features" index={indexOf("features")} title="Features">
+                    <ul className="grid gap-3 sm:grid-cols-2">
+                      {features.map((feature) => (
+                        <li
+                          key={feature}
+                          className="glow-card flex gap-4 rounded-2xl p-5 text-[0.9375rem] leading-relaxed text-fg-muted"
+                        >
+                          <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent shadow-[0_0_8px_rgb(125_249_196/0.8)]" />
+                          {feature}
+                        </li>
                       ))}
-                    </div>
-                  </div>
+                    </ul>
+                  </BodySection>
                 ) : null}
-                {tags.length > 0 ? (
-                  <div className="flex flex-col gap-3">
-                    <span className="eyebrow">Tags</span>
-                    <div className="flex flex-wrap gap-2">
-                      {tags.map((item) => (
-                        <Tag key={item}>{item}</Tag>
+
+                {metrics.length > 0 ? (
+                  <BodySection id="metrics" index={indexOf("metrics")} title="Metrics">
+                    <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                      {metrics.map((metric) => (
+                        <div
+                          key={metric.label}
+                          className="glow-card flex flex-col-reverse justify-end gap-3 rounded-2xl p-6"
+                        >
+                          <dt className="flex flex-col gap-1">
+                            <span className="text-sm text-fg-muted">{metric.label}</span>
+                            {metric.note ? (
+                              <span className="text-xs leading-relaxed text-fg-subtle">{metric.note}</span>
+                            ) : null}
+                          </dt>
+                          <dd className="font-display text-[2.75rem] font-medium leading-none tracking-[-0.04em] text-accent tabular">
+                            {metric.value}
+                          </dd>
+                        </div>
                       ))}
+                    </dl>
+                  </BodySection>
+                ) : null}
+
+                <BodySection id="screens" index={indexOf("screens")} title="Screens">
+                  {gallery.length > 0 ? (
+                    <ProjectGallery images={gallery} />
+                  ) : (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <ScreenshotPlaceholder label="screen 01" aspect="aspect-[4/3]" />
+                      <ScreenshotPlaceholder label="screen 02" aspect="aspect-[4/3]" />
                     </div>
-                  </div>
-                ) : null}
-                {project.github ? (
-                  <div className="flex flex-col gap-2 border-t border-line pt-6">
-                    <span className="eyebrow">Source</span>
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="break-all text-sm text-accent transition-colors hover:text-accent-bright"
-                    >
-                      {project.github.replace("https://", "")}
-                    </a>
-                  </div>
-                ) : null}
-              </Surface>
+                  )}
+                </BodySection>
+              </div>
             </div>
-          </div>
+          )}
 
-          <div data-reveal className="flex flex-col gap-8">
-            <div className="rule" />
+          <div data-reveal className="flex flex-col gap-8 border-t border-line pt-12">
             <ProjectPager previous={previous} next={next} />
             <div>
-              <Button href="/projects" variant="quiet" size="sm">
-                All projects
-              </Button>
+              <Link
+                href="/projects"
+                className="group inline-flex items-center gap-2 font-mono text-sm text-fg-muted transition-colors hover:text-accent"
+              >
+                <span aria-hidden className="transition-transform duration-300 group-hover:-translate-x-1">
+                  ←
+                </span>
+                all projects
+              </Link>
             </div>
           </div>
         </Reveal>

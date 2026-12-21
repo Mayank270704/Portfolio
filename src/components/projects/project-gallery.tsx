@@ -9,11 +9,11 @@ export function ProjectGallery({ images }: { images: ImageAsset[] }) {
   if (images.length === 0) return null;
 
   return (
-    <ul className="grid gap-6 sm:grid-cols-2">
+    <ul className="grid gap-6">
       {images.map((image) => (
         <li key={image.src} className="flex flex-col gap-3">
           <figure className="flex flex-col gap-3">
-            <div className="overflow-hidden rounded-2xl border border-line bg-well">
+            <div className="edge-highlight overflow-hidden rounded-3xl border border-line bg-well">
               <Image
                 src={image.src}
                 alt={image.alt}
