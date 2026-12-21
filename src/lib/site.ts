@@ -10,11 +10,21 @@ export const siteName = "Mayank Swaroop Nandan";
 export const siteTagline = "AI/ML Engineer";
 
 /**
- * Social share image. Add a 1200x630 file at `public/og/og-default.png` and set
- * this to that path — until then no `og:image` is emitted, which is better than
- * pointing crawlers at a missing file.
+ * Social share image.
+ *
+ * Generated at build time by `src/app/opengraph-image.tsx`. Next.js attaches a
+ * file-based image to the root segment only: any page that declares its own
+ * `openGraph` block (every page using `pageMetadata` does) replaces it, so the
+ * image is referenced here explicitly and `pageMetadata` adds it everywhere.
+ * To use a static file instead, put a 1200x630 PNG in `public/og/` and point
+ * `url` at it.
  */
-export const ogImage: { url: string; width: number; height: number; alt: string } | null = null;
+export const ogImage: { url: string; width: number; height: number; alt: string } | null = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: `${siteName}, ${siteTagline}`,
+};
 
 export function absoluteUrl(path = "/") {
   return path.startsWith("http") ? path : `${siteUrl}${path.startsWith("/") ? path : `/${path}`}`;

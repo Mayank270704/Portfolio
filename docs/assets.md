@@ -12,3 +12,22 @@ Files here are served from the site root: `public/images/photo.jpg` is `/images/
 
 Every image is rendered through `next/image`, which needs the real pixel
 dimensions declared alongside the path in the matching file under `src/data`.
+
+## Project screenshots
+
+Case-study pages show labelled placeholder frames until real images exist. To
+replace them, put files under `public/projects/<slug>/` and declare them on the
+project in `src/data/projects.ts`:
+
+- `image`: the cover, e.g. `/projects/ai-powered-pdf-reader/cover.png`
+  (wide, around 1600x900). Also used for the hover preview on project rows.
+- `gallery`: two or three screenshots or diagrams, each with `alt` text and an
+  optional `caption`.
+
+Width and height must be the file's real pixel size.
+
+## Share image
+
+`src/app/opengraph-image.tsx` generates the 1200x630 share image at build time,
+so `public/og/` can stay empty. `ogImage` in `src/lib/site.ts` points at that
+route; point it at a static file in `public/og/` only to replace it.

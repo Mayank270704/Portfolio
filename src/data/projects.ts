@@ -62,16 +62,78 @@ export type Project = {
 /**
  * The five real repositories.
  *
- * Two of them (AI Task Planner, AI-Powered PDF Reader) are described in the
- * resume, so their stack, date and feature list come from there verbatim. The
- * other three are listed by name and repository only — no description, stack or
- * date has been supplied for them yet, and none is invented here.
+ * Sources, so every claim can be traced:
+ * - AI Interview platform and AI-Powered PDF Reader: written from each
+ *   repository's README. The PDF Reader's metrics are the README's own measured
+ *   results, with its caveat about dataset size kept in the note.
+ * - AI Task Planner: stack, date and feature list from the resume, verbatim;
+ *   problem, approach and architecture from the agent pipeline in the
+ *   repository's notebook.
+ * - LoloGPT and Music Recommendation System: the repositories hold no readable
+ *   code or README yet, so nothing is written for them beyond what the name
+ *   says. Their pages show the "being written" state until real content lands.
+ *
+ * Screenshots: add `image` (cover) and `gallery` entries with real pixel
+ * dimensions once the files are under `public/projects/<slug>/`. Until then the
+ * case-study page shows labelled placeholder frames.
  */
 export const projects: Project[] = [
   {
     slug: "ai-interview-intelligence-assessment-platform",
     title: "AI Interview Intelligence Assessment Platform",
+    shortDescription:
+      "An adaptive interview platform that reads a candidate's resume and runs a live interview, generating every question at runtime from the resume, the conversation so far and what the candidate has actually shown.",
+    category: "Applied LLMs",
+    date: "Aug 2026",
     featured: true,
+    tags: ["LLMs", "Adaptive Interviewing", "Resume Intelligence"],
+    stack: [
+      "Python",
+      "FastAPI",
+      "SQLAlchemy",
+      "PostgreSQL",
+      "Supabase",
+      "Gemini API",
+      "Next.js",
+      "TypeScript",
+    ],
+    problem:
+      "Interview practice tools mostly draw from a fixed question bank, so the questions ignore what is on the candidate's resume and never react to how they answer. A useful mock interviewer has to know what the candidate claims to have done, notice when an answer is shallow or wrong, and follow up the way a human interviewer would.",
+    approach:
+      "Every turn runs through a pipeline of single-purpose components. The answer is analysed against the question and the resume, turned into confidence-weighted evidence, and added to a running picture of what the candidate knows. An interviewer component then picks the next move (deepen, clarify, challenge, check a resume claim, change topic, or shift difficulty), and a question engine phrases that one decision as a natural question. The LLM handles language; scoring is deterministic, so the final assessment comes from accumulated evidence rather than a model's opinion.",
+    architecture: [
+      {
+        heading: "Resume intelligence",
+        body: "The uploaded PDF is converted to text, then a structured Gemini pass extracts a candidate profile: education, skills, technologies, experience, projects, certifications and a list of verifiable claims that the interview later sets out to check.",
+      },
+      {
+        heading: "The interview loop",
+        body: "Each stage owns one responsibility and none decides another's job. A turn service coordinates them and persists every turn, so any interview can be reconstructed from the database alone.",
+        bullets: [
+          "Answer intelligence: correctness, demonstrated and missing concepts, reasoning depth, unsupported claims",
+          "Evaluation engine: maps that analysis to evidence-based signals with an explicit confidence, treating missing evidence as uncertainty rather than ignorance",
+          "Knowledge state: per-concept picture of the candidate, and whether each resume claim is supported, unsupported or uncertain",
+          "Interviewer brain: chooses the next action and target concept from the evidence",
+          "Question engine: turns that decision into one grounded question at the right difficulty, never inventing candidate experience",
+        ],
+      },
+      {
+        heading: "Platform and security",
+        body: "FastAPI with SQLAlchemy 2 and Alembic on Supabase Postgres, and a Next.js App Router frontend. Supabase Auth verifies every bearer token; resumes go to a private storage bucket under server-generated paths. A resource owned by someone else answers 404 rather than 403, and Postgres row-level security enforces the same rule as defence in depth.",
+      },
+    ],
+    features: [
+      "Questions are generated at runtime from the resume, the conversation and demonstrated knowledge, not drawn from a question bank.",
+      "Text, voice and video interviews share one pipeline; voice and video answers are transcribed with Gemini speech-to-text.",
+      "Tracks every resume claim as supported, unsupported or uncertain as the interview goes on.",
+      "Final scores are computed deterministically from accumulated evidence; the LLM only phrases strengths, weaknesses and the summary.",
+      "Deterministic ATS resume scoring, in readiness mode or against a job description, without any LLM call.",
+      "A stylised SVG interviewer whose mouth moves with the live amplitude of the question audio.",
+    ],
+    metrics: [
+      { label: "Interview formats", value: "3", note: "Text, voice and video on one pipeline" },
+      { label: "LLM calls in ATS scoring", value: "0", note: "Resume scoring is fully deterministic" },
+    ],
     github: "https://github.com/Mayank270704/Ai-Interview-Intelligence-assessment-platform",
   },
   {
@@ -91,6 +153,26 @@ export const projects: Project[] = [
     featured: true,
     tags: ["Multi-Agent AI", "LLMs", "Code Generation"],
     stack: ["Python", "FastAPI", "Streamlit", "Gemini API", "Multi-Agent AI"],
+    problem:
+      "Turning an app idea into working code involves several different jobs: deciding what to build, writing it, finding what is wrong with it, and tightening it up. Asking one model to do all of that in a single prompt blurs those jobs together and quietly skips the checking.",
+    approach:
+      "Split the work across specialised agents, each a role-prompted LLM call that hands its output to the next. A planner turns the idea into features, a tech stack and a step-by-step plan; a developer writes modular code from that plan; a tester looks for bugs, edge cases and improvements; and a reviewer rewrites the code for readability, performance and best practice.",
+    architecture: [
+      {
+        heading: "Agent pipeline",
+        body: "Four agents run in sequence, each with its own role prompt and a single input: the output of the stage before it.",
+        bullets: [
+          "Planner: senior-architect prompt; breaks the idea into features, stack and implementation steps",
+          "Developer: writes clean, modular code from the plan",
+          "Tester: analyses the code for bugs, edge cases and improvements",
+          "Reviewer: improves the code for readability, performance and best practice",
+        ],
+      },
+      {
+        heading: "Orchestration",
+        body: "A single build function runs the stages in order and surfaces every intermediate artefact (the plan, the first draft, the test report and the final code), so each agent's contribution can be inspected rather than hidden inside one answer.",
+      },
+    ],
     features: [
       "Transforms natural language project ideas into complete implementation plans and production-ready code.",
       "Multi-stage AI workflow covering requirement analysis, system design, code generation, debugging, and validation using large language models.",
@@ -103,24 +185,71 @@ export const projects: Project[] = [
     slug: "ai-powered-pdf-reader",
     title: "AI-Powered PDF Reader",
     shortDescription:
-      "A PDF question-answering system built on retrieval-augmented generation, using FAISS and embeddings for semantic document retrieval.",
-    category: "Retrieval-Augmented Generation",
+      "A document Q&A system built on retrieval-augmented generation: answers come only from passages retrieved from your PDFs, cite the document and page, and the system abstains when the evidence is too weak.",
+    category: "RAG",
     date: "Jan 2026",
     status: "shipped",
     featured: true,
     tags: ["RAG", "Vector Search", "Embeddings"],
-    stack: ["Python", "FastAPI", "Streamlit", "FAISS", "RAG"],
+    stack: [
+      "Python",
+      "FastAPI",
+      "Streamlit",
+      "FAISS",
+      "sentence-transformers",
+      "PyMuPDF",
+      "BM25",
+      "Ollama",
+    ],
+    problem:
+      "A general-purpose LLM can't answer from your own documents, and when asked it will often invent something plausible. For questions about a contract, a policy or a resume, an answer is only useful if you can see exactly where it came from, and if the system says so when the document doesn't contain it.",
+    approach:
+      "Retrieve first, then answer only from what was retrieved. Documents are parsed page by page, chunked without crossing pages, embedded and indexed in FAISS alongside a BM25 keyword index. A query runs dense, sparse or hybrid retrieval, passes a relevance gate, and only then reaches the LLM, which must cite passage IDs that the server maps back to real pages. With no LLM available, it falls back to a clearly labelled extractive answer.",
+    architecture: [
+      {
+        heading: "Ingestion",
+        body: "Uploads are validated (size, file signature, safe name), then extracted page by page with PyMuPDF so every chunk keeps its document and page number. Encrypted, corrupted, empty and scanned PDFs are each detected and reported.",
+        bullets: [
+          "Letter-spaced headings such as \"E D U C AT I O N\" are rebuilt from a second extraction that contains only the PDF's real space glyphs",
+          "Sentence-aware chunking that never crosses a page boundary",
+        ],
+      },
+      {
+        heading: "Retrieval",
+        body: "all-MiniLM-L6-v2 embeddings (384 dimensions, L2-normalised) in a persistent FAISS index with exact cosine search, plus a local BM25 implementation. Hybrid mode fuses both rankings with Reciprocal Rank Fusion, with an optional cross-encoder reranker, and a per-mode relevance gate decides whether there is enough evidence to answer at all.",
+      },
+      {
+        heading: "Grounded generation",
+        body: "Documents are treated as untrusted input. The optional Ollama model cites [S1]-style passage IDs; the server validates them against the retrieved passages and strips any it cannot match. If generation fails or no LLM is configured, the answer is built from verbatim sentences and labelled \"no LLM used\".",
+      },
+    ],
     features: [
-      "PDF question answering using retrieval-augmented generation, FAISS, and embeddings for semantic document retrieval.",
-      "RAG pipeline with document chunking, embedding generation, and vector similarity search for accurate context retrieval.",
-      "Scalable FastAPI backend with RESTful APIs for document ingestion, embedding management, and semantic querying.",
-      "Streamlit interface for PDF upload and question answering, delivering an end-to-end user experience.",
+      "Every answer cites the document name and page number of its evidence.",
+      "Abstains (\"the answer cannot be determined from the uploaded documents\") when the evidence is too weak.",
+      "Dense, sparse and hybrid retrieval, with an evidence viewer that shows every passage and each score on its own scale.",
+      "Multi-document Q&A: search everything or a filtered subset, and delete a document from every index.",
+      "Runs locally on a CPU-only 8 GB laptop with no paid APIs; the LLM is optional.",
+      "FastAPI backend with a Streamlit interface for upload and questions.",
+    ],
+    metrics: [
+      { label: "Automated tests", value: "299" },
+      {
+        label: "Recall@5, hybrid retrieval",
+        value: "0.944",
+        note: "Mixed 4-PDF suite, test split. Small, assistant-written dataset: a regression baseline, not a benchmark",
+      },
+      {
+        label: "Recall@5 on a real resume",
+        value: "1.000",
+        note: "Up from 0.667 after letter-spaced heading repair",
+      },
     ],
     github: "https://github.com/Mayank270704/PDF-Reader",
   },
   {
     slug: "music-recommendation-system",
     title: "Music Recommendation System",
+    category: "Machine Learning",
     featured: true,
     github: "https://github.com/Mayank270704/music-recommendation-system",
   },
