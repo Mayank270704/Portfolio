@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
-import { Reveal } from "@/components/motion/reveal";
+import type { CSSProperties, ReactNode } from "react";
+
+/** Stagger index for the CSS entrance (see `[data-enter]` in globals.css). */
+const step = (i: number) => ({ "--i": i }) as CSSProperties;
 
 interface PageHeaderProps {
   /** Mono label above the title, rendered as `// eyebrow`. Ignored when `breadcrumb` is given. */
@@ -22,8 +24,10 @@ export function PageHeader({ eyebrow, title, lede, meta, breadcrumb, children }:
         className="hairline-grid pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(70%_80%_at_80%_0%,black,transparent)]"
       />
       <div className="shell">
-        <Reveal className="flex flex-col gap-7">
-          <div data-reveal className="flex flex-wrap items-center gap-4">
+        {/* CSS entrance rather than Reveal: this is above the fold and holds
+            the LCP element, so it must not wait for hydration to appear. */}
+        <div className="flex flex-col gap-7">
+          <div data-enter style={step(0)} className="flex flex-wrap items-center gap-4">
             {breadcrumb ?? <span className="eyebrow">{eyebrow.toLowerCase()}</span>}
             {meta ? (
               <>
@@ -32,16 +36,20 @@ export function PageHeader({ eyebrow, title, lede, meta, breadcrumb, children }:
               </>
             ) : null}
           </div>
-          <h1 data-reveal className="display max-w-5xl text-[clamp(2.75rem,6.5vw,5.5rem)]">
+          <h1 data-enter style={step(1)} className="display max-w-5xl text-[clamp(2.75rem,6.5vw,5.5rem)]">
             {title}
           </h1>
           {lede ? (
-            <p data-reveal className="measure text-lg leading-relaxed text-fg-muted sm:text-xl">
+            <p data-enter style={step(2)} className="measure text-lg leading-relaxed text-fg-muted sm:text-xl">
               {lede}
             </p>
           ) : null}
-          {children ? <div data-reveal>{children}</div> : null}
-        </Reveal>
+          {children ? (
+            <div data-enter style={step(3)}>
+              {children}
+            </div>
+          ) : null}
+        </div>
       </div>
     </header>
   );

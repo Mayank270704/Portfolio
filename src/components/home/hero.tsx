@@ -1,55 +1,29 @@
-"use client";
-
-import { useRef } from "react";
-import { gsap } from "@/lib/gsap";
-import { useGsapContext } from "@/hooks/use-gsap-context";
+import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { Magnetic } from "@/components/motion/magnetic";
 import { Portrait } from "@/components/home/portrait";
 import { NeuralField } from "@/components/background/neural-field";
 import { profile } from "@/data/profile";
 
+/** Stagger index for the CSS entrance (see globals.css). */
+const step = (i: number) => ({ "--i": i }) as CSSProperties;
+
 /**
  * The neural hero.
+ *
+ * A server component: the entrance is CSS keyframes, so the text animates from
+ * the first paint without waiting for hydration. The interactive parts (the
+ * field, the magnetic button, the portrait) are client islands.
  *
  * The network fills the section and reacts to the cursor; the content sits on
  * top with `pointer-events: none` (buttons excepted), so the pointer reaches
  * the field everywhere except where there is something to click.
  */
 export function Hero({ portraitAvailable }: { portraitAvailable: boolean }) {
-  const scope = useRef<HTMLElement>(null);
   const words = profile.name.split(" ");
-
-  useGsapContext(() => {
-    const q = gsap.utils.selector(scope);
-
-    // The from-states are already applied by CSS (html.motion-ready), so the
-    // first paint and the first frame of the timeline match.
-    gsap
-      .timeline({ defaults: { ease: "expo.out" } })
-      .fromTo(
-        q("[data-hero-word]"),
-        { opacity: 0, y: "0.5em" },
-        { opacity: 1, y: 0, duration: 1.1, stagger: 0.06 },
-        0.1,
-      )
-      .fromTo(
-        q("[data-hero-portrait]"),
-        { opacity: 0 },
-        { opacity: 1, duration: 1.6, ease: "power2.out" },
-        0.2,
-      )
-      .fromTo(
-        q("[data-hero-fade]"),
-        { opacity: 0, y: 18 },
-        { opacity: 1, y: 0, duration: 0.9, stagger: 0.12 },
-        0.45,
-      );
-  }, scope);
 
   return (
     <section
-      ref={scope}
       aria-label="Introduction"
       className="relative isolate flex h-[min(100svh,860px)] min-h-[37rem] flex-col overflow-hidden"
     >
@@ -72,7 +46,11 @@ export function Hero({ portraitAvailable }: { portraitAvailable: boolean }) {
 
       <div className="shell pointer-events-none relative grid flex-1 items-center gap-10 pt-[var(--header-h)] lg:grid-cols-[1.3fr_0.7fr]">
         <div className="flex flex-col gap-7 sm:gap-8">
-          <p data-hero-fade className="flex items-center gap-3 font-mono text-[0.8125rem] text-accent">
+          <p
+            data-hero-fade
+            style={step(0)}
+            className="flex items-center gap-3 font-mono text-[0.8125rem] text-accent"
+          >
             <span aria-hidden className="pulse-dot" />
             {profile.status}
           </p>
@@ -80,7 +58,7 @@ export function Hero({ portraitAvailable }: { portraitAvailable: boolean }) {
           <h1 className="display max-w-[11ch] text-[clamp(3.5rem,8vw,6.5rem)]">
             {words.map((word, index) => (
               <span key={word}>
-                <span data-hero-word className="inline-block">
+                <span data-hero-word style={step(index)} className="inline-block">
                   {word}
                 </span>
                 {index < words.length - 1 ? " " : null}
@@ -90,16 +68,20 @@ export function Hero({ portraitAvailable }: { portraitAvailable: boolean }) {
 
           <p
             data-hero-fade
+            style={step(1)}
             className="max-w-[34rem] text-lg leading-relaxed text-fg-muted sm:text-[1.375rem] sm:leading-[1.5]"
           >
             {profile.role}. {profile.positioning}
           </p>
 
-          <div data-hero-fade className="flex flex-wrap items-center gap-3 pt-1">
+          <div data-hero-fade style={step(2)} className="flex flex-wrap items-center gap-3 pt-1">
             <Magnetic>
               <Button href="#work" size="lg" className="pointer-events-auto">
                 See selected work
-                <span aria-hidden className="transition-transform duration-300 group-hover/button:translate-y-0.5">
+                <span
+                  aria-hidden
+                  className="transition-transform duration-300 group-hover/button:translate-y-0.5"
+                >
                   ↓
                 </span>
               </Button>

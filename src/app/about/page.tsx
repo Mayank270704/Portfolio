@@ -98,6 +98,8 @@ export default function AboutPage() {
                   src={PORTRAIT_ASSET}
                   alt={`${profile.name}, ${profile.role}`}
                   fill
+                  // In the first viewport on every screen size: the LCP image.
+                  preload
                   sizes="(max-width: 1024px) 28rem, 32vw"
                   className="object-contain object-bottom"
                   style={{ filter: "drop-shadow(0 0 40px #7df9c433)" }}

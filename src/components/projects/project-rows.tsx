@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { gsap } from "@/lib/gsap";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import type { Project } from "@/data/projects";
@@ -37,16 +36,26 @@ export function ProjectRows({ projects, as: Heading = "h3", className }: Project
     const preview = previewRef.current;
     if (!withPreview || !list || !preview) return;
 
-    const x = gsap.quickTo(preview, "x", { duration: 0.6, ease: "power3.out" });
-    const y = gsap.quickTo(preview, "y", { duration: 0.6, ease: "power3.out" });
+    let cancelled = false;
+    let onMove: ((event: PointerEvent) => void) | undefined;
 
-    const onMove = (event: PointerEvent) => {
-      x(event.clientX + 24);
-      y(event.clientY - 90);
+    // Loaded only when a preview can actually appear (desktop, motion on, and
+    // at least one project with an image).
+    void import("@/lib/gsap").then(({ gsap }) => {
+      if (cancelled) return;
+      const x = gsap.quickTo(preview, "x", { duration: 0.6, ease: "power3.out" });
+      const y = gsap.quickTo(preview, "y", { duration: 0.6, ease: "power3.out" });
+      onMove = (event: PointerEvent) => {
+        x(event.clientX + 24);
+        y(event.clientY - 90);
+      };
+      list.addEventListener("pointermove", onMove, { passive: true });
+    });
+
+    return () => {
+      cancelled = true;
+      if (onMove) list.removeEventListener("pointermove", onMove);
     };
-
-    list.addEventListener("pointermove", onMove, { passive: true });
-    return () => list.removeEventListener("pointermove", onMove);
   }, [withPreview]);
 
   return (

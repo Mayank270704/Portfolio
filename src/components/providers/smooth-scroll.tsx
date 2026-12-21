@@ -1,10 +1,22 @@
 "use client";
 
 import { useEffect } from "react";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
+/**
+ * Lenis smooth scrolling for mouse and trackpad, plus the header's scroll
+ * progress line.
+ *
+ * Lenis is skipped entirely for touch input (it leaves native touch scrolling
+ * alone anyway) and for reduced motion, so phones never download it. Nothing
+ * on the page is scroll-scrubbed, so Lenis runs on its own frame loop with no
+ * ScrollTrigger bridge.
+ */
 export function SmoothScroll() {
   const reduced = useReducedMotion();
+  const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
+  const smooth = finePointer && !reduced;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -16,7 +28,7 @@ export function SmoothScroll() {
     // most scroll events write nothing at all.
     let lastProgress = "";
     let progressMax = Math.max(0, root.scrollHeight - window.innerHeight);
-    const measureProgress = () => {
+    const measure = () => {
       progressMax = Math.max(0, root.scrollHeight - window.innerHeight);
     };
     const writeProgress = () => {
@@ -25,91 +37,49 @@ export function SmoothScroll() {
       lastProgress = value;
       root.style.setProperty("--scroll-progress", value);
     };
-    // A viewport resize changes innerHeight without necessarily changing body
-    // height, so the cached maximum has to be refreshed before writing.
     const onResize = () => {
-      measureProgress();
+      measure();
       writeProgress();
     };
 
-    // Reduced motion skips Lenis entirely, so the progress indicator is driven
-    // off native scroll instead of going dead.
-    if (reduced) {
-      writeProgress();
-      window.addEventListener("scroll", writeProgress, { passive: true });
-      window.addEventListener("resize", onResize);
+    // The document grows after first paint (fonts, images), so the cached
+    // maximum is refreshed whenever the body changes size.
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(document.body);
 
-      return () => {
-        window.removeEventListener("scroll", writeProgress);
-        window.removeEventListener("resize", onResize);
-      };
-    }
+    writeProgress();
+    window.addEventListener("scroll", writeProgress, { passive: true });
+    window.addEventListener("resize", onResize);
 
-    let dispose: (() => void) | undefined;
+    let destroyLenis: (() => void) | undefined;
     let cancelled = false;
 
-    const start = async () => {
-      const [{ default: Lenis }, { gsap, ScrollTrigger }] = await Promise.all([
-        import("lenis"),
-        import("@/lib/gsap"),
-      ]);
-
-      if (cancelled) return;
-
-      const lenis = new Lenis({
-        duration: 1.1,
-        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smoothWheel: true,
-        syncTouch: false,
+    if (smooth) {
+      void import("lenis").then(({ default: Lenis }) => {
+        if (cancelled) return;
+        const header = parseFloat(getComputedStyle(root).getPropertyValue("--header-h")) || 4.5;
+        const lenis = new Lenis({
+          autoRaf: true,
+          duration: 1.1,
+          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+          syncTouch: false,
+          // In-page links (the hero's "See selected work") glide too, and stop
+          // clear of the fixed header.
+          anchors: { offset: -header * 16 },
+        });
+        destroyLenis = () => lenis.destroy();
       });
-
-      const onScroll = () => ScrollTrigger.update();
-      const raf = (time: number) => lenis.raf(time * 1000);
-
-      lenis.on("scroll", onScroll);
-      lenis.on("scroll", writeProgress);
-      window.addEventListener("resize", onResize);
-      gsap.ticker.add(raf);
-      gsap.ticker.lagSmoothing(0);
-      writeProgress();
-
-      // The document grows after first measurement: pins insert spacers, the
-      // marquee tracks resize once the webfont lands, and images decode. Every
-      // ScrollTrigger end that depends on document height — including the
-      // colour journey, which maps to the full scroll range — is stale until a
-      // refresh. Watching the body height and refreshing on change keeps them
-      // honest without polling.
-      let refreshTimer = 0;
-      const resizeObserver = new ResizeObserver(() => {
-        measureProgress();
-        window.clearTimeout(refreshTimer);
-        refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 180);
-      });
-      resizeObserver.observe(document.body);
-
-      void document.fonts?.ready.then(() => {
-        if (!cancelled) ScrollTrigger.refresh();
-      });
-
-      dispose = () => {
-        window.clearTimeout(refreshTimer);
-        resizeObserver.disconnect();
-        lenis.off("scroll", onScroll);
-        lenis.off("scroll", writeProgress);
-        window.removeEventListener("resize", onResize);
-        gsap.ticker.remove(raf);
-        gsap.ticker.lagSmoothing(500, 33);
-        lenis.destroy();
-      };
-    };
-
-    void start();
+    }
 
     return () => {
       cancelled = true;
-      dispose?.();
+      destroyLenis?.();
+      resizeObserver.disconnect();
+      window.removeEventListener("scroll", writeProgress);
+      window.removeEventListener("resize", onResize);
     };
-  }, [reduced]);
+  }, [reduced, smooth]);
 
   return null;
 }

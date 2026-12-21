@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { Section } from "@/components/layout/section";
 import { Reveal } from "@/components/motion/reveal";
@@ -32,23 +33,28 @@ export default function ContactPage() {
       />
 
       <div className="shell">
-        <Reveal className="flex flex-col gap-10">
-          <p data-reveal className="flex items-center gap-3 font-mono text-[0.8125rem] text-accent">
+        {/* Above the fold: CSS entrance, so the headline never waits on hydration. */}
+        <div className="flex flex-col gap-10">
+          <p data-enter style={{ "--i": 0 } as CSSProperties} className="flex items-center gap-3 font-mono text-[0.8125rem] text-accent">
             <span aria-hidden className="pulse-dot" />
             {profile.status}
           </p>
-          <h1 id="contact-heading" data-reveal className="display text-[clamp(4rem,13vw,10rem)]">
+          <h1 id="contact-heading" data-enter style={{ "--i": 1 } as CSSProperties} className="display text-[clamp(4rem,13vw,10rem)]">
             Say hello.
           </h1>
-          <p data-reveal className="measure text-lg leading-relaxed text-fg-muted sm:text-xl">
+          <p
+            data-enter
+            style={{ "--i": 2 } as CSSProperties}
+            className="measure text-lg leading-relaxed text-fg-muted sm:text-xl"
+          >
             {profile.availability} The quickest way to reach me is email; I read everything.
           </p>
           {primaryEmail ? (
-            <div data-reveal className="pt-2">
+            <div data-enter style={{ "--i": 3 } as CSSProperties} className="pt-2">
               <CopyEmail email={primaryEmail} />
             </div>
           ) : null}
-        </Reveal>
+        </div>
       </div>
 
       <Section>

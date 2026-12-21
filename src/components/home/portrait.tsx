@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { gsap } from "@/lib/gsap";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { PORTRAIT_ASSET } from "@/data/profile";
@@ -41,56 +40,70 @@ export function Portrait({ available, alt }: PortraitProps) {
     const rings = root.querySelector<HTMLElement>("[data-portrait-rings]");
     if (!subject || !halo || !rings) return;
 
-    // quickTo keeps one interpolating tween per property instead of spawning a
-    // new tween on every pointer event.
-    const subjectX = gsap.quickTo(subject, "x", { duration: 0.9, ease: "power3.out" });
-    const subjectY = gsap.quickTo(subject, "y", { duration: 0.9, ease: "power3.out" });
-    const subjectRot = gsap.quickTo(subject, "rotate", { duration: 1.3, ease: "power3.out" });
-    const haloX = gsap.quickTo(halo, "x", { duration: 1.5, ease: "power3.out" });
-    const haloY = gsap.quickTo(halo, "y", { duration: 1.5, ease: "power3.out" });
-    const ringsX = gsap.quickTo(rings, "x", { duration: 1.7, ease: "power3.out" });
-    const ringsY = gsap.quickTo(rings, "y", { duration: 1.7, ease: "power3.out" });
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
 
-    let frame = 0;
-    let pointer = { x: 0, y: 0 };
+    // GSAP is only needed for this desktop-only effect, so it is loaded here
+    // rather than shipped to every visitor up front.
+    void import("@/lib/gsap").then(({ gsap }) => {
+      if (cancelled) return;
 
-    const render = () => {
-      frame = 0;
-      const { x, y } = pointer;
-      // The subject leads, the halo displaces further in the same direction so
-      // the light moves with him, and the rings counter-move for depth.
-      subjectX(x * 18);
-      subjectY(y * 12);
-      subjectRot(x * 1.1);
-      haloX(x * 40);
-      haloY(y * 28);
-      ringsX(x * -14);
-      ringsY(y * -10);
-    };
+      // quickTo keeps one interpolating tween per property instead of spawning
+      // a new tween on every pointer event.
+      const subjectX = gsap.quickTo(subject, "x", { duration: 0.9, ease: "power3.out" });
+      const subjectY = gsap.quickTo(subject, "y", { duration: 0.9, ease: "power3.out" });
+      const subjectRot = gsap.quickTo(subject, "rotate", { duration: 1.3, ease: "power3.out" });
+      const haloX = gsap.quickTo(halo, "x", { duration: 1.5, ease: "power3.out" });
+      const haloY = gsap.quickTo(halo, "y", { duration: 1.5, ease: "power3.out" });
+      const ringsX = gsap.quickTo(rings, "x", { duration: 1.7, ease: "power3.out" });
+      const ringsY = gsap.quickTo(rings, "y", { duration: 1.7, ease: "power3.out" });
 
-    const onMove = (event: PointerEvent) => {
-      // Measured against the viewport, not the element, so the portrait keeps
-      // responding while the cursor is anywhere on the page.
-      pointer = {
-        x: (event.clientX / window.innerWidth) * 2 - 1,
-        y: (event.clientY / window.innerHeight) * 2 - 1,
+      let frame = 0;
+      let pointer = { x: 0, y: 0 };
+
+      const render = () => {
+        frame = 0;
+        const { x, y } = pointer;
+        // The subject leads, the halo displaces further in the same direction
+        // so the light moves with him, and the rings counter-move for depth.
+        subjectX(x * 18);
+        subjectY(y * 12);
+        subjectRot(x * 1.1);
+        haloX(x * 40);
+        haloY(y * 28);
+        ringsX(x * -14);
+        ringsY(y * -10);
       };
-      if (!frame) frame = requestAnimationFrame(render);
-    };
 
-    const onLeave = () => {
-      pointer = { x: 0, y: 0 };
-      if (!frame) frame = requestAnimationFrame(render);
-    };
+      const onMove = (event: PointerEvent) => {
+        // Measured against the viewport, not the element, so the portrait keeps
+        // responding while the cursor is anywhere on the page.
+        pointer = {
+          x: (event.clientX / window.innerWidth) * 2 - 1,
+          y: (event.clientY / window.innerHeight) * 2 - 1,
+        };
+        if (!frame) frame = requestAnimationFrame(render);
+      };
 
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.addEventListener("pointerleave", onLeave);
+      const onLeave = () => {
+        pointer = { x: 0, y: 0 };
+        if (!frame) frame = requestAnimationFrame(render);
+      };
+
+      window.addEventListener("pointermove", onMove, { passive: true });
+      document.addEventListener("pointerleave", onLeave);
+
+      cleanup = () => {
+        cancelAnimationFrame(frame);
+        window.removeEventListener("pointermove", onMove);
+        document.removeEventListener("pointerleave", onLeave);
+        gsap.set([subject, halo, rings], { x: 0, y: 0, rotate: 0 });
+      };
+    });
 
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("pointermove", onMove);
-      document.removeEventListener("pointerleave", onLeave);
-      gsap.set([subject, halo, rings], { x: 0, y: 0, rotate: 0 });
+      cancelled = true;
+      cleanup?.();
     };
   }, [interactive]);
 
