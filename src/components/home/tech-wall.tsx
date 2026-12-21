@@ -3,7 +3,7 @@ import type { SimpleIcon } from "simple-icons";
 import { Section } from "@/components/layout/section";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { TechWallGrid } from "@/components/home/tech-wall-grid";
+import { TechMarquee, TechWallGrid } from "@/components/home/tech-wall-grid";
 import { Reveal } from "@/components/motion/reveal";
 import { allSkills, skillCategories } from "@/data/skills";
 import { TECH_ICON_SLUGS, TECH_LABELS } from "@/data/tech";
@@ -45,16 +45,21 @@ function buildTiles(): TechTile[] {
  */
 export function TechWall() {
   const tiles = buildTiles();
+  // The applied-AI layer and the frameworks that serve it, as one moving line.
+  const marquee = skillCategories
+    .filter((category) => category.id === "technologies" || category.id === "frameworks")
+    .flatMap((category) => category.items)
+    .map((name) => TECH_LABELS[name] ?? name);
 
   return (
-    <Section labelledBy="tech-heading" bleed>
-      <Reveal className="shell">
+    <Section labelledBy="tech-heading" bleed className="pb-4 sm:pb-6 lg:pb-8">
+      <Reveal className="shell flex flex-col gap-12">
         <div data-reveal>
           <SectionHeading
             id="tech-heading"
-            eyebrow="Technology"
+            eyebrow="stack"
             title="What I build with"
-            lede="The tools I actually reach for, grouped by the layer they belong to."
+            lede="The tools I actually reach for, from the model layer to the interface."
             action={
               <Button href="/skills" variant="outline" size="sm">
                 All skills
@@ -62,22 +67,14 @@ export function TechWall() {
             }
           />
         </div>
+        <div data-reveal>
+          <TechWallGrid tiles={tiles} />
+        </div>
       </Reveal>
 
-      <TechWallGrid tiles={tiles} />
-
-      <Reveal className="shell mt-12">
-        <ul data-reveal className="flex flex-wrap gap-x-8 gap-y-3">
-          {skillCategories.map((category) => (
-            <li
-              key={category.id}
-              className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-fg-subtle"
-            >
-              {category.title}
-            </li>
-          ))}
-        </ul>
-      </Reveal>
+      <div className="mt-14">
+        <TechMarquee words={marquee} />
+      </div>
     </Section>
   );
 }

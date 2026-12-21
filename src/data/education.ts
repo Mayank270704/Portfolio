@@ -3,6 +3,8 @@ export type EducationEntry = {
   institution: string;
   program: string;
   specialisation: string | null;
+  /** Compact form for stat tiles, e.g. `"CSE · AI"`. */
+  abbreviation?: string;
   location: string | null;
   start: string;
   /** `null` while ongoing. */
@@ -21,6 +23,7 @@ export const education: EducationEntry[] = [
     institution: "KIET Group of Institutions",
     program: "B.Tech, Computer Science and Engineering",
     specialisation: "Artificial Intelligence",
+    abbreviation: "CSE · AI",
     location: "Ghaziabad, Uttar Pradesh",
     start: "2023",
     end: "2027",

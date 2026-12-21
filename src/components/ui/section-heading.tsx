@@ -25,15 +25,17 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "flex flex-col gap-6 md:flex-row md:items-end md:justify-between",
+        "flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10",
         align === "center" && "items-center text-center md:flex-col md:items-center",
         className,
       )}
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5">
         <span className="eyebrow">{eyebrow}</span>
-        <Tag id={id} className="max-w-2xl text-[clamp(1.75rem,4vw,2.75rem)]">{title}</Tag>
-        {lede ? <p className="measure text-[0.9375rem] leading-relaxed text-fg-muted">{lede}</p> : null}
+        <Tag id={id} className="section-title max-w-3xl">
+          {title}
+        </Tag>
+        {lede ? <p className="measure text-base leading-relaxed text-fg-muted sm:text-lg">{lede}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>

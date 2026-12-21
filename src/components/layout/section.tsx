@@ -23,7 +23,7 @@ export function Section({
       id={id}
       aria-labelledby={labelledBy}
       className={cn(
-        "relative py-20 sm:py-24 lg:py-32",
+        "relative py-20 sm:py-24 lg:py-[7.5rem]",
         flush && "pt-0 sm:pt-0 lg:pt-0",
         className,
       )}

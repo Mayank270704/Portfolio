@@ -4,6 +4,8 @@ export type Certificate = {
   id: string;
   title: string;
   issuer: string;
+  /** Short issuer mark for the card badge, e.g. `"AWS"`. */
+  mark: string;
   /** Free-form issue date. `null` when it has not been supplied. */
   issued: string | null;
   expires?: string | null;
@@ -33,6 +35,7 @@ export const certificates: Certificate[] = [
     id: "aws-ai-practitioner",
     title: "AWS Certified AI Practitioner",
     issuer: "Amazon Web Services",
+    mark: "AWS",
     issued: null,
     credentialId: null,
     credentialUrl: null,
@@ -45,6 +48,7 @@ export const certificates: Certificate[] = [
     id: "palo-alto-cybersecurity",
     title: "Palo Alto Cybersecurity Fundamentals",
     issuer: "Palo Alto Networks",
+    mark: "PAN",
     issued: null,
     credentialId: null,
     credentialUrl: null,
@@ -56,6 +60,7 @@ export const certificates: Certificate[] = [
     id: "forage-aws-solutions-architecture",
     title: "Solutions Architecture Job Simulation",
     issuer: "Forage · AWS",
+    mark: "AWS",
     issued: null,
     credentialId: null,
     credentialUrl: null,
@@ -67,6 +72,7 @@ export const certificates: Certificate[] = [
     id: "forage-tata-genai-data-analytics",
     title: "GenAI Powered Data Analytics Job Simulation",
     issuer: "Forage · Tata",
+    mark: "TATA",
     issued: null,
     credentialId: null,
     credentialUrl: null,
