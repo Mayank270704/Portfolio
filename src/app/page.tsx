@@ -8,8 +8,7 @@ import { ContactCta } from "@/components/home/contact-cta";
 import { featuredProjects, hasWrittenCaseStudy, projects } from "@/data/projects";
 import { certificates } from "@/data/certificates";
 import { education } from "@/data/education";
-import { PORTRAIT_ASSET } from "@/data/profile";
-import { hasPublicAsset } from "@/lib/assets";
+import { isPhotoShown } from "@/lib/assets";
 
 /**
  * Every figure is computed from the data files; nothing here is typed in by
@@ -35,9 +34,9 @@ function buildStats(): Stat[] {
 }
 
 export default function HomePage() {
-  // Resolved at build time: the hero shows the real cutout the moment the file
-  // is in place, and asks for nothing while it is not.
-  const portraitAvailable = hasPublicAsset(PORTRAIT_ASSET);
+  // Resolved at build time from the showPhoto setting and the file itself:
+  // while it is off, the hero has no portrait column and nothing is requested.
+  const portraitAvailable = isPhotoShown();
 
   // Fall back to the full list so the homepage still leads with work before
   // anything has been explicitly flagged as featured.

@@ -6,6 +6,7 @@ import { WordRotator } from "@/components/motion/word-rotator";
 import { Portrait } from "@/components/home/portrait";
 import { LiquidBackdrop } from "@/components/background/liquid-backdrop";
 import { heroRotator, profile } from "@/data/profile";
+import { cn } from "@/lib/utils";
 
 /** Stagger index for the CSS entrance (see globals.css). */
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -38,7 +39,12 @@ export function Hero({ portraitAvailable }: { portraitAvailable: boolean }) {
         style={{ background: "linear-gradient(180deg, rgb(7 7 11 / 0) 50%, var(--color-void) 100%)" }}
       />
 
-      <div className="shell relative grid w-full items-end gap-10 pb-[9vh] lg:grid-cols-[minmax(0,1fr)_auto]">
+      <div
+        className={cn(
+          "shell relative grid w-full items-end gap-10 pb-[9vh]",
+          portraitAvailable && "lg:grid-cols-[minmax(0,1fr)_auto]",
+        )}
+      >
         <div className="min-w-0">
           <p
             data-hero-fade

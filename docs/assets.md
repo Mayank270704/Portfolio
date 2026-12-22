@@ -13,6 +13,14 @@ Files here are served from the site root: `public/images/photo.jpg` is `/images/
 Every image is rendered through `next/image`, which needs the real pixel
 dimensions declared alongside the path in the matching file under `src/data`.
 
+## Photo
+
+`public/images/profile-cutout.png` is the transparent portrait used by the
+home hero and the About page. It is switched off: `showPhoto` in
+`src/data/profile.ts` is `false`, so neither page renders it and the file is
+never requested, and both layouts close up around the gap. Set `showPhoto` to
+`true` to bring it back on both pages at once. The share image never uses it.
+
 ## Project screenshots
 
 A case study shows a cover image and a Screens section only once they are

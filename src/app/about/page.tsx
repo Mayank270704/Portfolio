@@ -9,8 +9,9 @@ import { achievements } from "@/data/achievements";
 import { education } from "@/data/education";
 import { experience } from "@/data/experience";
 import { PORTRAIT_ASSET, profile } from "@/data/profile";
+import { cn } from "@/lib/utils";
 import { skillCategories } from "@/data/skills";
-import { hasPublicAsset } from "@/lib/assets";
+import { isPhotoShown } from "@/lib/assets";
 import { formatPeriod, joinMeta } from "@/lib/format";
 import { pageMetadata } from "@/lib/site";
 import type { CSSProperties } from "react";
@@ -66,7 +67,8 @@ const nextEntry: TimelineEntry = {
 };
 
 export default function AboutPage() {
-  const portraitAvailable = hasPublicAsset(PORTRAIT_ASSET);
+  // Off while showPhoto is false: no frame is rendered and nothing is requested.
+  const portraitAvailable = isPhotoShown();
   const journey = [
     ...experienceEntries,
     ...(experienceEntries.length === 0 ? [nextEntry] : []),
@@ -82,7 +84,14 @@ export default function AboutPage() {
       />
 
       <Section flush>
-        <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+        {/* With the photo: photo | everything else. Without it: introduction |
+            focus areas and details, two even columns, so no space is left empty. */}
+        <div
+          className={cn(
+            "grid gap-12 lg:gap-20",
+            portraitAvailable ? "lg:grid-cols-[0.8fr_1.2fr]" : "lg:grid-cols-2",
+          )}
+        >
           {portraitAvailable ? (
             <Reveal>
               <div
@@ -108,10 +117,23 @@ export default function AboutPage() {
             </Reveal>
           ) : null}
 
+          {portraitAvailable ? null : (
+            <Reveal>
+              <p
+                data-reveal
+                className="text-xl leading-relaxed text-fg sm:text-2xl sm:leading-relaxed lg:sticky lg:top-[calc(var(--header-h)+2rem)]"
+              >
+                {profile.introduction}
+              </p>
+            </Reveal>
+          )}
+
           <Reveal className="flex flex-col gap-10">
-            <p data-reveal className="text-xl leading-relaxed text-fg sm:text-2xl sm:leading-relaxed">
-              {profile.introduction}
-            </p>
+            {portraitAvailable ? (
+              <p data-reveal className="text-xl leading-relaxed text-fg sm:text-2xl sm:leading-relaxed">
+                {profile.introduction}
+              </p>
+            ) : null}
 
             <div data-reveal className="flex flex-col gap-4">
               <span className="eyebrow">What I build</span>

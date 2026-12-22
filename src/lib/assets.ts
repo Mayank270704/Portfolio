@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { PORTRAIT_ASSET, showPhoto } from "@/data/profile";
 
 /**
  * Server-only check for a file under `public/`.
@@ -18,4 +19,13 @@ export function hasPublicAsset(publicPath: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * Whether the photo is shown: the `showPhoto` setting is on and the file
+ * exists. Every page that can show the photo asks this, so the setting is the
+ * only place to change.
+ */
+export function isPhotoShown(): boolean {
+  return showPhoto && hasPublicAsset(PORTRAIT_ASSET);
 }

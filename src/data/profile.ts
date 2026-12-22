@@ -26,6 +26,13 @@ export type FocusArea = {
  */
 export const PORTRAIT_ASSET = "/images/profile-cutout.png";
 
+/**
+ * The one switch for the photo, everywhere it appears (the home hero and the
+ * About page). `false` hides it and nothing requests the file; the image and
+ * the Portrait component stay in place. Set to `true` to bring it back.
+ */
+export const showPhoto = false;
+
 export const contactChannels: ContactChannel[] = [
   {
     id: "email",
