@@ -10,7 +10,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ProjectGallery } from "@/components/projects/project-gallery";
 import { ProjectPager } from "@/components/projects/project-pager";
 import { ProjectToc, type TocItem } from "@/components/projects/project-toc";
-import { ScreenshotPlaceholder } from "@/components/projects/screenshot-placeholder";
 import { Reveal } from "@/components/motion/reveal";
 import {
   getProject,
@@ -134,7 +133,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     implementation.length > 0 ? { id: "implementation", label: "Implementation" } : null,
     features.length > 0 ? { id: "features", label: "Features" } : null,
     metrics.length > 0 ? { id: "metrics", label: "Metrics" } : null,
-    documented ? { id: "screens", label: "Screens" } : null,
+    gallery.length > 0 ? { id: "screens", label: "Screens" } : null,
   ].filter((item): item is TocItem => item !== null);
   const indexOf = (id: string) => toc.findIndex((item) => item.id === id) + 1;
 
@@ -211,10 +210,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 className="h-auto w-full"
                 preload
               />
-            </div>
-          ) : documented ? (
-            <div data-reveal>
-              <ScreenshotPlaceholder label={`${project.title} · cover`} aspect="aspect-[16/9] sm:aspect-[21/9]" />
             </div>
           ) : null}
 
@@ -305,16 +300,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                   </BodySection>
                 ) : null}
 
-                <BodySection id="screens" index={indexOf("screens")} title="Screens">
-                  {gallery.length > 0 ? (
+                {gallery.length > 0 ? (
+                  <BodySection id="screens" index={indexOf("screens")} title="Screens">
                     <ProjectGallery images={gallery} />
-                  ) : (
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <ScreenshotPlaceholder label="screen 01" aspect="aspect-[4/3]" />
-                      <ScreenshotPlaceholder label="screen 02" aspect="aspect-[4/3]" />
-                    </div>
-                  )}
-                </BodySection>
+                  </BodySection>
+                ) : null}
               </div>
             </div>
           )}

@@ -1,144 +1,105 @@
-# Mayank Swaroop Nandan — Premium AI/ML Portfolio
+# Mayank Swaroop Nandan â€” Portfolio
 
-A luxury architecture-inspired portfolio built with Next.js App Router, TypeScript, Tailwind CSS, Framer Motion, GSAP, Lenis smooth scrolling, and reusable ShadCN-style UI primitives.
+Personal site for an AI/ML engineer: a dark, single-palette design built around
+a mint node network in the hero that drifts toward the cursor. Every page is
+statically generated, and all content comes from typed data files.
 
-## Overview
+## Stack
 
-This portfolio mirrors a premium architecture studio experience while presenting the profile of an AI/ML Engineer. It is modular, multi-page, and content-driven, with every section built from reusable components and data files.
+- **Next.js 16** (App Router, static generation) and **React 19**
+- **TypeScript**
+- **Tailwind CSS v4**, with design tokens in `src/styles/tokens.css`
+- **Lenis** for smooth wheel scrolling (desktop only)
+- **GSAP** core, loaded lazily for the desktop portrait parallax
+- **simple-icons** for the tech wall, resolved on the server
+- Fonts through `next/font`: Space Grotesk (display), Inter (body), JetBrains Mono (labels)
 
-## Tech Stack
+## Getting started
 
-- Next.js App Router
-- TypeScript
-- Tailwind CSS
-- Framer Motion
-- GSAP
-- Lenis smooth scrolling
-- next-themes
-- lucide-react
-
-## Folder Structure
-
-`
-src/
-+-- app/                 # App Router pages and global layout
-+-- components/          # Reusable UI, layout, cards, sections, and animations
-¦   +-- ui/
-¦   +-- layout/
-¦   +-- sections/
-¦   +-- cards/
-¦   +-- animations/
-¦   +-- shared/
-+-- hooks/               # Client hooks like Lenis smooth scroll
-+-- lib/                 # Shared utility helpers
-+-- data/                # All editable portfolio content
-+-- styles/              # Global styling entrypoints
-+-- public/              # Static assets including resume.pdf
-`
-
-## Editable Content
-
-All portfolio content is stored inside the src/data directory. Update text, links, experience, skills, projects, and certificates without changing UI components.
-
-- src/data/profile.ts
-- src/data/navigation.ts
-- src/data/skills.ts
-- src/data/experience.ts
-- src/data/projects.ts
-- src/data/certificates.ts
-- src/data/resume.ts
-
-## Development
-
-Install dependencies:
-
-`ash
+```bash
 npm install
-`
+npm run dev      # http://localhost:3000
+npm run build    # production build
+npm run lint
+```
 
-Start the development server:
+## Pages
 
-`ash
-npm run dev
-`
+| Route | What it shows |
+| --- | --- |
+| `/` | Neural-field hero, stats strip, about, tech wall, selected work, certificates, contact |
+| `/projects` | Project index with category filter chips |
+| `/projects/[slug]` | Case study: problem, approach, architecture, features, metrics, screens |
+| `/about` | Introduction, timeline, skills |
+| `/skills`, `/certificates`, `/resume` | Full skills list, credentials, resume with PDF |
+| `/contact` | Email with copy button and social links (no form) |
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+The share image is generated at build time by `src/app/opengraph-image.tsx`.
 
-## Production Build
+## Editing content
 
-`ash
-npm run build
-npm start
-`
+Everything visible on the site lives in `src/data/`. The UI renders what is
+present and leaves out anything missing, so a field can be empty without
+leaving a gap.
 
-## Deployment Guide (Vercel)
+| File | Content |
+| --- | --- |
+| `profile.ts` | Name, positioning, introduction, focus areas, availability, contact channels |
+| `projects.ts` | Case studies |
+| `skills.ts`, `tech.ts` | Skills by category; how each one is drawn on the tech wall |
+| `education.ts`, `experience.ts`, `achievements.ts` | Timeline and highlights |
+| `certificates.ts` | Credentials and their PDFs |
+| `navigation.ts` | Every nav link, the footer and the sitemap |
+| `resume.ts` | Resume page outline and PDF details |
 
-1. Push the repository to GitHub.
-2. Create a new Vercel project and import the repo.
-3. Use the default Next.js settings.
-4. Deploy.
+### Projects
 
-Vercel will automatically build the app using the existing package.json scripts.
+- A project needs only `slug`, `title` and `featured`. Everything else is optional.
+- `published: false` hides a project everywhere: the lists, its own page,
+  prev/next links, the sitemap and the home stats. Its data stays in the file.
+  Remove the line to publish it.
+- `category` drives the filter chips on `/projects`.
+- Only put real numbers from the repository in `metrics`.
+- Screenshots: add files under `public/projects/<slug>/` and declare them as
+  `image` (cover) and `gallery`, with their real pixel sizes. The cover and the
+  Screens section appear only once they exist. See `docs/assets.md`.
 
-## Reusable Component Documentation
+## Structure
 
-### src/components/layout
+```
+src/
+  app/                  routes, layout, global CSS, sitemap, robots, share image
+  components/
+    background/         neural-field canvas, static grain background
+    home/               hero and home sections
+    projects/           project rows, filters, contents, pager, gallery
+    layout/             header, mobile menu, footer, page header, section
+    motion/             scroll reveal, magnetic button, custom cursor
+    ...                 certificates, contact, content, ui, seo, providers
+  data/                 all content (see above)
+  hooks/                reduced motion, media query, active route
+  lib/                  site metadata, asset checks, formatting, gsap
+  styles/tokens.css     colours, fonts, spacing
+public/                 portrait, certificate PDFs, resume.pdf
+docs/assets.md          where images go and how to declare them
+```
 
-- Providers.tsx — wraps the app with theme support and Lenis smooth scrolling.
-- Navbar.tsx — floating premium navigation with mobile menu and theme toggle.
-- PageShell.tsx — page wrapper with shared header/footer and entry animation.
-- Footer.tsx — persistent footer with navigation links.
-- ThemeToggle.tsx — dark/light theme control.
+## Motion and accessibility
 
-### src/components/sections
+- With `prefers-reduced-motion: reduce`, the neural field draws one still frame,
+  entrances show their final state immediately, the marquee stops, Lenis is
+  not loaded, and the custom cursor stays off.
+- Above-the-fold entrances are CSS animations that start at first paint, so
+  they never hold back the page's main content while JavaScript loads.
+- The neural field pauses off screen and in background tabs, caps the canvas
+  resolution at 2x, and ignores touch input.
+- Skip link, semantic headings, focus-visible outlines, and text colours that
+  pass 4.5:1 contrast on the background.
 
-Each page is rendered through an independent section component:
+## Deploying
 
-- HeroSection.tsx
-- AboutSection.tsx
-- SkillsSection.tsx
-- ExperienceSection.tsx
-- ProjectsSection.tsx
-- CertificatesSection.tsx
-- ResumeSection.tsx
-- ContactSection.tsx
-
-### src/components/cards
-
-Reusable card patterns for consistent visual design:
-
-- ProjectCard.tsx
-- SkillCard.tsx
-- CertificateCard.tsx
-
-### src/components/ui
-
-Shared UI primitives for consistent styling:
-
-- Button.tsx
-- GlassCard.tsx
-- BrandIcon.tsx
-
-### src/components/animations
-
-Animation utilities are centralized in:
-
-- motion-presets.ts — fadeUp, textReveal, staggerReveal, hoverGlow.
-
-### src/hooks
-
-- use-lenis.ts — initializes Lenis smooth scrolling in the client.
-
-### src/lib
-
-- utils.ts — shared helper functions such as cn().
-
-## Notes
-
-- The portfolio is fully static and pre-renders every route.
-- This version includes a local public/resume.pdf file for the Resume download button.
-- To customize the luxury aesthetic, adjust the Tailwind utility classes in the components and styles folders.
-
----
-
-Enjoy building a premium, architecture-inspired AI/ML portfolio.
+1. Import the repository on [Vercel](https://vercel.com) with the default
+   Next.js settings.
+2. Set `NEXT_PUBLIC_SITE_URL` to the final domain, e.g.
+   `https://your-domain.com`. Canonical URLs, the sitemap and the share image
+   all use it.

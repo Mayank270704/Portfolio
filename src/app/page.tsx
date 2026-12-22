@@ -16,6 +16,8 @@ function buildStats(): Stat[] {
   const degree = education[0];
   const stats: Stat[] = [
     {
+      // `projects` holds only published projects, so this matches what the
+      // site actually shows.
       value: projects.filter((project) => project.github).length,
       label: "AI projects on GitHub",
     },

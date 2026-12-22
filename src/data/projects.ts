@@ -35,6 +35,12 @@ export type Project = {
   date?: string;
   status?: ProjectStatus;
   featured: boolean;
+  /**
+   * `false` hides the project everywhere on the site (lists, its own page,
+   * prev/next links, the sitemap and the stats) while keeping its data here.
+   * Leave it out, or set it to `true`, to publish.
+   */
+  published?: boolean;
   tags?: string[];
   stack?: string[];
 
@@ -71,13 +77,14 @@ export type Project = {
  *   repository's notebook.
  * - LoloGPT and Music Recommendation System: the repositories hold no readable
  *   code or README yet, so nothing is written for them beyond what the name
- *   says. Their pages show the "being written" state until real content lands.
+ *   says. Both are unpublished (`published: false`) until their write-ups
+ *   land; delete that line to bring one back.
  *
  * Screenshots: add `image` (cover) and `gallery` entries with real pixel
- * dimensions once the files are under `public/projects/<slug>/`. Until then the
- * case-study page shows labelled placeholder frames.
+ * dimensions once the files are under `public/projects/<slug>/`. A case study
+ * shows a cover and a Screens section only when they exist.
  */
-export const projects: Project[] = [
+export const allProjects: Project[] = [
   {
     slug: "ai-interview-intelligence-assessment-platform",
     title: "AI Interview Intelligence Assessment Platform",
@@ -140,6 +147,7 @@ export const projects: Project[] = [
     slug: "lologpt",
     title: "LoloGPT",
     featured: true,
+    published: false,
     github: "https://github.com/Mayank270704/lologpt",
   },
   {
@@ -251,9 +259,13 @@ export const projects: Project[] = [
     title: "Music Recommendation System",
     category: "Machine Learning",
     featured: true,
+    published: false,
     github: "https://github.com/Mayank270704/music-recommendation-system",
   },
 ];
+
+/** What the site shows. Everything below reads this, never `allProjects`. */
+export const projects = allProjects.filter((project) => project.published !== false);
 
 export const featuredProjects = projects.filter((project) => project.featured);
 

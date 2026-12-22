@@ -15,9 +15,10 @@ dimensions declared alongside the path in the matching file under `src/data`.
 
 ## Project screenshots
 
-Case-study pages show labelled placeholder frames until real images exist. To
-replace them, put files under `public/projects/<slug>/` and declare them on the
-project in `src/data/projects.ts`:
+A case study shows a cover image and a Screens section only once they are
+declared; until then both are simply left out. To add them, put files under
+`public/projects/<slug>/` and declare them on the project in
+`src/data/projects.ts`:
 
 - `image`: the cover, e.g. `/projects/ai-powered-pdf-reader/cover.png`
   (wide, around 1600x900). Also used for the hover preview on project rows.
