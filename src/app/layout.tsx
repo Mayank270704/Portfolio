@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
+import { Unbounded, Inter, JetBrains_Mono } from "next/font/google";
 import { SiteBackground } from "@/components/background/site-background";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -12,9 +12,9 @@ import { ogImage, siteUrl, siteName } from "@/lib/site";
 import "./globals.css";
 
 // All three are variable fonts: one file each covers every weight in use.
-const display = Space_Grotesk({
+const display = Unbounded({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
+  variable: "--font-unbounded",
   display: "swap",
 });
 const sans = Inter({
@@ -72,7 +72,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07090c",
+  themeColor: "#07070b",
   colorScheme: "dark",
 };
 
@@ -81,7 +81,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       className={`dark ${display.variable} ${sans.variable} ${mono.variable}`}
-      style={{ backgroundColor: "#07090c" }}
+      style={{ backgroundColor: "#07070b" }}
       suppressHydrationWarning
     >
       <body>

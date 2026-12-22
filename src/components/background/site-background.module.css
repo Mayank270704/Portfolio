@@ -17,8 +17,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(90% 60% at 20% -10%, rgb(var(--glow-accent) / 0.06), transparent 60%),
-    radial-gradient(70% 50% at 100% 110%, rgb(var(--glow-accent) / 0.035), transparent 65%);
+    radial-gradient(90% 60% at 20% -10%, rgb(61 90 254 / 0.08), transparent 60%),
+    radial-gradient(70% 50% at 100% 110%, rgb(255 90 54 / 0.05), transparent 65%);
 }
 
 /* SVG fractal noise, inlined so it costs no request. */

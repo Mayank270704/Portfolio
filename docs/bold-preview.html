@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio preview, bold direction</title>
+<meta name="claude:search" content="A live, animated preview of a bold developer portfolio home page. A full-screen liquid shader hero in electric blue, coral and lime reacts to the cursor, with a scrambling name, magnetic buttons, a skills marquee, spotlight project cards that tilt, count-up stats and a giant contact call to action.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07070b;--ink:#f4f4f8;--mut:#a7a7b8;--blue:#3d5afe;--coral:#ff5a36;--lime:#d7ff3a;--line:#20202b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;margin:0;line-height:1.02}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--blue),var(--coral),var(--lime));z-index:50}
+header{position:fixed;inset:0 0 auto;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:18px 28px;mix-blend-mode:difference}
+header b{font-family:Unbounded;font-size:20px}
+header nav{display:flex;gap:26px;font-weight:500}
+header nav a{text-decoration:none}
+/* hero */
+#hero{position:relative;height:100svh;min-height:640px;display:flex;align-items:flex-end;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,11,0) 50%,var(--bg) 100%);pointer-events:none}
+.hc{position:relative;z-index:2;width:100%;padding-bottom:9vh}
+.tag{display:inline-flex;align-items:center;gap:10px;background:rgba(7,7,11,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);padding:8px 16px;border-radius:99px;font-size:15px;font-weight:500}
+.tag i{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 var(--lime);animation:ping 1.6s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(215,255,58,0)}100%{box-shadow:0 0 0 0 rgba(215,255,58,0)}}
+#name{font-size:clamp(52px,10.5vw,168px);font-weight:900;letter-spacing:-.04em;margin-top:22px;text-shadow:0 4px 60px rgba(0,0,0,.35)}
+#name span{display:block}
+.lede{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center;justify-content:space-between;margin-top:28px}
+.lede p{margin:0;font-size:clamp(18px,2vw,23px);max-width:560px;font-weight:500}
+.rot{color:var(--lime)}
+.btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:18px 30px;border-radius:99px;font-weight:600;text-decoration:none;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s;will-change:transform}
+.btn.p{background:var(--lime);color:#07070b}
+.btn.s{background:rgba(7,7,11,.5);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.25)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+/* marquee */
+.mq{border-block:1px solid var(--line);overflow:hidden;padding:26px 0;background:var(--bg)}
+.mq div{display:flex;gap:56px;width:max-content;font-family:Unbounded;font-size:clamp(28px,4vw,54px);font-weight:700;white-space:nowrap}
+.mq span:nth-child(3n+1){color:var(--blue)}.mq span:nth-child(3n+2){-webkit-text-stroke:1.5px var(--ink);color:transparent}.mq span:nth-child(3n){color:var(--coral)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding:96px 0 40px}
+.st{border-top:2px solid var(--line);padding-top:18px}
+.st b{display:block;font-family:Unbounded;font-size:clamp(40px,6vw,84px);line-height:1;font-weight:700}
+.st:nth-child(1) b{color:var(--lime)}.st:nth-child(2) b{color:var(--coral)}.st:nth-child(3) b{color:var(--blue)}
+.st span{color:var(--mut)}
+/* work */
+.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:96px 0 36px}
+.sh h2{font-size:clamp(36px,6vw,80px);letter-spacing:-.03em}
+.sh p{color:var(--mut);max-width:380px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;perspective:1200px}
+.card{position:relative;border-radius:28px;padding:34px;min-height:380px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;overflow:hidden;background:#101018;border:1px solid var(--line);transform-style:preserve-3d;transition:transform .25s ease,border-color .3s}
+.card:first-child{grid-column:1/-1;min-height:440px}
+.card:before{content:"";position:absolute;inset:0;background:radial-gradient(520px circle at var(--x,50%) var(--y,50%),var(--c),transparent 55%);opacity:.0;transition:opacity .35s}
+.card:hover:before{opacity:.55}
+.card:hover{border-color:var(--c)}
+.card>*{position:relative}
+.card .blob{position:absolute;right:-60px;top:-60px;width:300px;height:300px;border-radius:50%;background:var(--c);filter:blur(70px);opacity:.35;transition:transform .6s}
+.card:hover .blob{transform:scale(1.4) translate(-30px,30px)}
+.meta{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:15px}
+.meta em{font-style:normal;background:var(--c);color:#07070b;padding:6px 14px;border-radius:99px}
+.card h3{font-size:clamp(28px,3.6vw,52px);letter-spacing:-.02em;margin-top:auto}
+.card p{color:#cfcfdc;max-width:620px;margin:14px 0 0}
+.go{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-weight:600;color:var(--c)}
+.go svg{transition:transform .3s}.card:hover .go svg{transform:translate(4px,-4px) rotate(0deg)}
+/* cta */
+#cta{padding:150px 0 70px;text-align:center}
+#cta small{font-weight:600;color:var(--mut);font-size:17px}
+#big{display:block;font-family:Unbounded;font-weight:900;font-size:clamp(56px,14vw,220px);letter-spacing:-.05em;line-height:.95;margin:20px 0 34px;text-decoration:none;-webkit-text-stroke:2px var(--ink);color:transparent;background:linear-gradient(90deg,var(--blue),var(--coral),var(--lime)) 0 0/0% 100% no-repeat;-webkit-background-clip:text;background-clip:text;transition:background-size .7s cubic-bezier(.2,.8,.2,1)}
+#big:hover,#big:focus-visible{background-size:100% 100%}
+.links{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);padding:26px 24px;color:var(--mut);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.note{font-size:13px;color:var(--mut);text-align:center;padding:0 0 26px}
+.rv{opacity:1;transform:none}
+.js .rv{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+#cur{position:fixed;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:60;transition:width .25s,height .25s,margin .25s;display:none}
+#cur.big{width:70px;height:70px;margin:-35px 0 0 -35px}
+@media(hover:hover) and (pointer:fine){#cur{display:block}}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}header nav{gap:16px;font-size:15px}.card{min-height:320px;padding:26px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv{opacity:1;transform:none}#cur{display:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="cur" aria-hidden="true"></div>
+<header><b>MN</b><nav><a href="#work">Work</a><a href="#stats">About</a><a href="#cta">Contact</a></nav></header>
+
+<section id="hero">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="hc wrap">
+    <span class="tag"><i></i>Open to internships and AI product roles</span>
+    <h1 id="name" aria-label="Mayank Swaroop Nandan"><span data-t="MAYANK">MAYANK</span><span data-t="NANDAN">NANDAN</span></h1>
+    <div class="lede">
+      <p>AI/ML engineer building <span class="rot" id="rot">RAG systems</span> that actually ship.</p>
+      <div class="btns"><a class="btn p mag" href="#work">See my work ↓</a><a class="btn s mag" href="#cta">Hire me</a></div>
+    </div>
+  </div>
+</section>
+
+<div class="mq" aria-hidden="true"><div id="mq"></div></div>
+
+<div class="wrap">
+  <div class="stats rv" id="stats"></div>
+
+  <div class="sh rv" id="work"><h2>Selected work</h2><p>LLM, retrieval and ML systems, from the data pipeline to the interface people use.</p></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<section id="cta">
+  <div class="wrap rv">
+    <small>Got a role, a project or an idea?</small>
+    <a id="big" class="mag2" href="#cta">Let's talk</a>
+    <div class="links"><a class="btn p mag" href="https://github.com/Mayank270704">GitHub ↗</a><a class="btn s mag" href="https://www.linkedin.com/in/mayank-swaroop-nandan-a096aa327/">LinkedIn ↗</a><a class="btn s mag" href="#cta">Email</a></div>
+  </div>
+</section>
+<p class="note">Preview of the direction only. Project text comes from your redesign branch.</p>
+<footer><span>© 2026 Mayank Swaroop Nandan</span><span>Built with Next.js and WebGL</span></footer>
+
+<script>
+{
+document.documentElement.classList.add('js');
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const $ = s => document.querySelector(s);
+
+/* data */
+const skills = ['Python','LLMs','RAG','LangChain','FastAPI','PyTorch','scikit-learn','Pandas','SQL','AWS','Embeddings','Next.js'];
+const projects = [
+  {t:'AI Interview Intelligence',c:'#d7ff3a',k:'Applied LLMs',d:'Aug 2026',p:"Reads a candidate's resume and runs a live interview, generating every question at runtime from what the candidate has actually shown."},
+  {t:'AI Task Planner',c:'#ff5a36',k:'Applied LLMs',d:'Feb 2026',p:'Turns a plain-language project idea into a full implementation plan and production-ready code.'},
+  {t:'AI-Powered PDF Reader',c:'#3d5afe',k:'RAG',d:'Jan 2026',p:'Answers only from passages retrieved from your PDFs, cites the page, and abstains when the evidence is weak.'},
+  {t:'LoloGPT',c:'#b98cff',k:'Conversational AI',d:'',p:'Write-up coming soon.'},
+  {t:'Music Recommendation',c:'#2ee6c5',k:'Machine learning',d:'',p:'Write-up coming soon.'}
+];
+const stats = [['5','AI projects'],['4','Certifications'],['3','LLM apps shipped'],['AI','CSE specialisation, KIET']];
+
+$('#mq').innerHTML = [...skills,...skills].map(s=>`<span>${s}</span><span aria-hidden="true">✦</span>`).join('');
+$('#stats').innerHTML = stats.map(([n,l])=>`<div class="st"><b data-n="${n}">${n}</b><span>${l}</span></div>`).join('');
+const arrow = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
+$('#grid').innerHTML = projects.map(p=>`<a class="card rv" href="#work" style="--c:${p.c}"><div class="blob"></div><div class="meta"><em>${p.k}</em><span>${p.d}</span></div><div><h3>${p.t}</h3><p>${p.p}</p><span class="go">Case study ${arrow}</span></div></a>`).join('');
+
+/* WebGL liquid hero */
+const cv = $('#gl'), gl = cv.getContext('webgl', {antialias:false});
+let mouse = [0.5,0.5], sm = [0.5,0.5], t0 = performance.now(), raf = 0, visible = true;
+if (gl) {
+  const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs = `precision highp float;uniform vec2 r;uniform float t;uniform vec2 m;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+  void main(){vec2 uv=gl_FragCoord.xy/r;vec2 p=uv*vec2(r.x/r.y,1.)*1.6;
+    vec2 mm=m*vec2(r.x/r.y,1.)*1.6;float d=length(p-mm);
+    p+=(p-mm)*.35*exp(-d*d*2.2);
+    float T=t*.08;vec2 q=vec2(fb(p+T),fb(p+vec2(5.2,1.3)-T));
+    vec2 w=vec2(fb(p+3.*q+vec2(1.7,9.2)+T*1.5),fb(p+3.*q+vec2(8.3,2.8)-T));
+    float f=fb(p+3.*w);
+    vec3 bg=vec3(.027,.027,.043),blue=vec3(.24,.35,1.),coral=vec3(1.,.35,.21),lime=vec3(.84,1.,.23);
+    vec3 c=mix(bg,blue,smoothstep(.25,.75,f));
+    c=mix(c,coral,smoothstep(.45,.95,length(q))*.9);
+    c=mix(c,lime,smoothstep(.72,.98,w.x)*.75);
+    c+=vec3(.9,1.,.6)*exp(-d*d*9.)*.18;
+    c*=.55+.6*f;
+    float g=h(gl_FragCoord.xy+t)*.05;c+=g-.025;
+    gl_FragColor=vec4(c,1.);}`;
+  const sh = (ty,src)=>{const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);return s};
+  const pr = gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+  const b = gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const uR=gl.getUniformLocation(pr,'r'),uT=gl.getUniformLocation(pr,'t'),uM=gl.getUniformLocation(pr,'m');
+  const size = ()=>{const d=Math.min(devicePixelRatio||1,1.5)*.75;cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;gl.viewport(0,0,cv.width,cv.height)};
+  const frame = now=>{sm[0]+=(mouse[0]-sm[0])*.06;sm[1]+=(mouse[1]-sm[1])*.06;
+    gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,RM.matches?20:(now-t0)/1000+20);gl.uniform2f(uM,sm[0],sm[1]);gl.drawArrays(gl.TRIANGLES,0,3);
+    if(!RM.matches&&visible)raf=requestAnimationFrame(frame)};
+  const ro = new ResizeObserver(()=>{size();cancelAnimationFrame(raf);frame(performance.now())});ro.observe(cv);
+  $('#hero').addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mouse=[(e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height];if(RM.matches){sm=[...mouse];frame(0)}});
+  const io = new IntersectionObserver(([e])=>{visible=e.isIntersecting;cancelAnimationFrame(raf);if(visible)frame(performance.now())});io.observe(cv);
+  RM.addEventListener('change',()=>{cancelAnimationFrame(raf);frame(performance.now())});
+} else { cv.style.background='radial-gradient(circle at 30% 40%,#3d5afe,transparent 50%),radial-gradient(circle at 75% 60%,#ff5a36,transparent 45%),#07070b'; }
+
+/* scramble name */
+const glyphs='ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&@$*+';
+const scramble = el=>{const fin=el.dataset.t;if(RM.matches){el.textContent=fin;return}let f=0;const id=setInterval(()=>{el.textContent=fin.split('').map((ch,i)=>i<f/3?ch:glyphs[Math.random()*glyphs.length|0]).join('');if(++f>fin.length*3)clearInterval(id),el.textContent=fin},35)};
+document.querySelectorAll('#name span').forEach((s,i)=>{setTimeout(()=>scramble(s),200+i*250);s.addEventListener('pointerenter',()=>scramble(s))});
+
+/* rotating word */
+const words=['RAG systems','LLM agents','data pipelines','AI products'];let wi=0;
+const rotate = setInterval(()=>{if(RM.matches)return;wi=(wi+1)%words.length;const el=$('#rot');el.dataset.t=words[wi];scramble(el)},2600);
+
+/* magnetic buttons + cursor */
+const cur=$('#cur');let cx=0,cy=0,tx=0,ty=0;
+addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY});
+const loop=()=>{cx+=(tx-cx)*.2;cy+=(ty-cy)*.2;cur.style.transform=`translate(${cx}px,${cy}px)`;if(!RM.matches)requestAnimationFrame(loop)};loop();
+document.querySelectorAll('.mag,.card,#big').forEach(el=>{el.addEventListener('pointerenter',()=>cur.classList.add('big'));el.addEventListener('pointerleave',()=>cur.classList.remove('big'))});
+document.querySelectorAll('.mag').forEach(el=>{el.addEventListener('pointermove',e=>{if(RM.matches)return;const r=el.getBoundingClientRect();el.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.3}px,${(e.clientY-r.top-r.height/2)*.4}px)`});el.addEventListener('pointerleave',()=>el.style.transform='')});
+
+/* card spotlight + tilt */
+document.querySelectorAll('.card').forEach(el=>{el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;el.style.setProperty('--x',x*100+'%');el.style.setProperty('--y',y*100+'%');if(!RM.matches)el.style.transform=`rotateX(${(.5-y)*7}deg) rotateY(${(x-.5)*9}deg)`});el.addEventListener('pointerleave',()=>el.style.transform='')});
+
+/* scroll: progress, marquee speed, reveals, count-up */
+let off=0,last=scrollY,vel=0;const mq=$('#mq');
+const tick=()=>{const d=scrollY-last;last=scrollY;vel+=(d-vel)*.1;off-=1+Math.abs(vel)*.6;const w=mq.scrollWidth/2;if(-off>w)off+=w;mq.style.transform=`translateX(${off}px)`;$('#bar').style.width=scrollY/(document.body.scrollHeight-innerHeight)*100+'%';if(!RM.matches)requestAnimationFrame(tick)};tick();
+addEventListener('scroll',()=>{if(RM.matches)$('#bar').style.width=scrollY/(document.body.scrollHeight-innerHeight)*100+'%'});
+const count=el=>{const n=parseInt(el.dataset.n);if(isNaN(n)||RM.matches)return;let i=0;const id=setInterval(()=>{el.textContent=Math.round(n*(++i)/30);if(i>=30){clearInterval(id);el.textContent=el.dataset.n}},30)};
+const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-n]').forEach(count);rio.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(el.classList.contains('card')?(i%2)*.12:0)+'s';rio.observe(el)});
+}
+</script>
+</body>
+</html>

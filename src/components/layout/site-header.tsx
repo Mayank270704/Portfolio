@@ -57,7 +57,7 @@ export function SiteHeader() {
             </span>
             <span
               aria-hidden
-              className="h-2 w-2 rounded-full bg-accent shadow-[0_0_12px_rgb(125_249_196/0.8)] transition-transform duration-500 group-hover:scale-150"
+              className="h-2 w-2 rounded-full bg-accent shadow-[0_0_12px_rgb(215_255_58/0.8)] transition-transform duration-500 group-hover:scale-150"
             />
           </Link>
 

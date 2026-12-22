@@ -39,8 +39,8 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
             className={cn(
               "absolute left-0 top-1.5 h-[11px] w-[11px] rounded-full border border-accent sm:left-[calc(10rem+2rem)]",
               entry.current
-                ? "bg-accent shadow-[0_0_14px_rgb(125_249_196/0.9)]"
-                : "bg-void shadow-[0_0_12px_rgb(125_249_196/0.5)]",
+                ? "bg-accent shadow-[0_0_14px_rgb(215_255_58/0.9)]"
+                : "bg-void shadow-[0_0_12px_rgb(215_255_58/0.5)]",
             )}
           >
             {entry.current ? (

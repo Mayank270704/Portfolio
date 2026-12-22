@@ -269,7 +269,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                           key={feature}
                           className="glow-card flex gap-4 rounded-2xl p-5 text-[0.9375rem] leading-relaxed text-fg-muted"
                         >
-                          <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent shadow-[0_0_8px_rgb(125_249_196/0.8)]" />
+                          <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent shadow-[0_0_8px_rgb(215_255_58/0.8)]" />
                           {feature}
                         </li>
                       ))}

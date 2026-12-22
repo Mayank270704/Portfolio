@@ -115,7 +115,7 @@ export function CustomCursor() {
       />
       <div
         ref={dotRef}
-        className="absolute left-0 top-0 h-1.5 w-1.5 rounded-full bg-accent opacity-0 shadow-[0_0_10px_rgb(125_249_196/0.8)] transition-opacity duration-300"
+        className="absolute left-0 top-0 h-1.5 w-1.5 rounded-full bg-accent opacity-0 shadow-[0_0_10px_rgb(215_255_58/0.8)] transition-opacity duration-300"
       />
     </div>
   );

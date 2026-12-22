@@ -36,7 +36,7 @@ export function PageHeader({ eyebrow, title, lede, meta, breadcrumb, children }:
               </>
             ) : null}
           </div>
-          <h1 data-enter style={step(1)} className="display max-w-5xl text-[clamp(2.75rem,6.5vw,5.5rem)]">
+          <h1 data-enter style={step(1)} className="max-w-5xl text-[clamp(2.25rem,5.2vw,4.5rem)] font-bold leading-[1.04] tracking-[-0.03em]">
             {title}
           </h1>
           {lede ? (

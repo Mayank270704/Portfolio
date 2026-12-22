@@ -1,64 +1,74 @@
 @theme {
   /*
-   * Neural Field palette. The ground is fixed near-black from the top of the
-   * page to the bottom; motion comes from the hero network, not the colours.
+   * Liquid Signal palette: electric blue leads, coral supports, lime is the
+   * sharp accent (primary actions, status, highlights).
    *
-   * Contrast on --color-void (#07090c):
-   *   fg         #e8eef2  16.9:1
-   *   fg-muted   #a9b4bc   9.6:1
-   *   fg-subtle  #8a979f   6.6:1  (the floor for small text)
-   *   accent     #7df9c4  15.4:1
+   * Contrast on --color-void (#07070b) / --color-surface (#101018):
+   *   fg         #f4f4f8  18.3 / 17.3
+   *   fg-muted   #a7a7b8   8.5 /  8.0
+   *   fg-subtle  #8b8b9e   6.0 /  5.7  (the floor for small text)
+   *   lime       #d7ff3a  17.5 / 16.5
+   *   coral      #ff5a36   6.5 /  6.1
+   *   blue       #3d5afe   3.9 /  3.7  large type and fills only;
+   *                                    small blue text uses blue-soft (6.9)
    */
-  --color-void: #07090c;
-  --color-surface: #0c1116;
-  --color-raised: #111820;
+  --color-void: #07070b;
+  --color-surface: #101018;
+  --color-raised: #161622;
   /*
    * Image/media well. Named "well" rather than "base" on purpose: Tailwind
    * resolves text-* against both --text-* and --color-*, so a --color-base
    * token silently turns the text-base font-size utility into a colour.
    */
-  --color-well: #0a0e12;
-  --color-line: #172026;
-  --color-line-strong: #2a343b;
+  --color-well: #0b0b12;
+  --color-line: #20202b;
+  --color-line-strong: #33334a;
 
-  --color-fg: #e8eef2;
-  --color-fg-muted: #a9b4bc;
-  --color-fg-subtle: #8a979f;
+  --color-fg: #f4f4f8;
+  --color-fg-muted: #a7a7b8;
+  --color-fg-subtle: #8b8b9e;
 
-  --color-accent: #7df9c4;
-  --color-accent-bright: #c6ffe6;
-  --color-accent-deep: #2fbf8a;
-  --color-on-accent: #07090c;
+  --color-blue: #3d5afe;
+  --color-blue-soft: #7b8fff;
+  --color-coral: #ff5a36;
+  --color-lime: #d7ff3a;
 
-  --color-signal-positive: #7df9c4;
-  --color-signal-caution: #f2c46d;
-  --color-signal-critical: #ff7b72;
+  /* Kept so every existing accent utility now speaks lime. */
+  --color-accent: #d7ff3a;
+  --color-accent-bright: #ecff9e;
+  --color-accent-deep: #a8cc1f;
+  --color-on-accent: #07070b;
 
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --color-signal-positive: #d7ff3a;
+  --color-signal-caution: #ffc04d;
+  --color-signal-critical: #ff7a5c;
+
+  --font-display: var(--font-unbounded), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-code), ui-monospace, SFMono-Regular, monospace;
 
-  --text-eyebrow: 0.8125rem;
-  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow: 0.9375rem;
+  --text-eyebrow--line-height: 1.3;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --spacing-gutter: 1.5rem;
   --spacing-section: 7.5rem;
 }
 
 :root {
-  --shell-max: 80rem;
+  --shell-max: 77.5rem;
   --header-h: 4.5rem;
-  --grid-line: rgb(125 249 196 / 0.035);
+  --grad: linear-gradient(90deg, #3d5afe, #ff5a36, #d7ff3a);
+  /* The liquid hero's still image: shown while the shader boots, and instead of it without WebGL. */
+  --liquid-fallback:
+    radial-gradient(circle at 30% 40%, #3d5afe, transparent 50%),
+    radial-gradient(circle at 75% 60%, #ff5a36, transparent 45%), #07070b;
   /* The accent as bare channels, for rgb(var(--glow-accent) / alpha). */
-  --glow-accent: 125 249 196;
+  --glow-accent: 215 255 58;
+  --grid-line: rgb(244 244 248 / 0.04);
   --scroll-progress: 0;
-  --shadow-accent: 0 0 0 1px rgb(125 249 196 / 0.3), 0 18px 44px -18px rgb(125 249 196 / 0.55);
-  --portrait-halo: radial-gradient(
-    58% 52% at 52% 40%,
-    rgb(125 249 196 / 0.14),
-    rgb(125 249 196 / 0) 68%
-  );
+  --shadow-accent: 0 18px 44px -18px rgb(215 255 58 / 0.55);
   color-scheme: dark;
 }

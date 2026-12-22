@@ -17,20 +17,22 @@ type ButtonProps =
   | (BaseProps & { href?: undefined; external?: never } & React.ButtonHTMLAttributes<HTMLButtonElement>);
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-on-accent hover:bg-accent-bright hover:shadow-[var(--shadow-accent)]",
-  outline: "border border-line-strong bg-transparent text-fg hover:border-accent/70 hover:text-accent",
-  quiet: "text-fg-muted hover:text-accent",
+  primary: "bg-lime text-on-accent hover:bg-accent-bright hover:shadow-[var(--shadow-accent)]",
+  // Translucent dark glass, so it reads on top of the liquid hero as well as on the ground.
+  outline:
+    "border border-white/25 bg-void/50 text-fg backdrop-blur-[10px] hover:border-white/60 hover:bg-void/70",
+  quiet: "text-fg-muted hover:text-fg",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "h-9 px-4 text-[0.8125rem]",
-  md: "h-11 px-5 text-sm",
-  lg: "h-13 px-7 text-[0.9375rem]",
+  sm: "h-10 px-5 text-sm",
+  md: "h-12 px-6 text-[0.9375rem]",
+  lg: "px-[30px] py-[18px] text-base",
 };
 
 export function Button({ variant = "primary", size = "md", className, children, ...rest }: ButtonProps) {
   const classes = cn(
-    "group/button inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-tight transition-[background-color,border-color,color,box-shadow] duration-300 disabled:pointer-events-none disabled:opacity-45",
+    "group/button inline-flex items-center justify-center gap-2.5 rounded-full font-semibold leading-none transition-[background-color,border-color,color,box-shadow] duration-300 disabled:pointer-events-none disabled:opacity-45",
     variantClasses[variant],
     sizeClasses[size],
     className,

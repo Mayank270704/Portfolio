@@ -102,7 +102,7 @@ export default function AboutPage() {
                   preload
                   sizes="(max-width: 1024px) 28rem, 32vw"
                   className="object-contain object-bottom"
-                  style={{ filter: "drop-shadow(0 0 40px #7df9c433)" }}
+                  style={{ filter: "drop-shadow(0 0 40px rgb(61 90 254 / 0.25))" }}
                 />
               </div>
             </Reveal>

@@ -19,8 +19,8 @@
     background: var(--color-void);
     color: var(--color-fg);
     font-family: var(--font-sans);
-    font-size: 1rem;
-    line-height: 1.65;
+    font-size: 1.0625rem;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -32,8 +32,8 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 500;
-    line-height: 1.05;
+    font-weight: 700;
+    line-height: 1.02;
     letter-spacing: -0.03em;
     text-wrap: balance;
     margin: 0;
@@ -58,14 +58,14 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 3px solid var(--color-accent);
     outline-offset: 3px;
     border-radius: 4px;
   }
 
   ::selection {
-    background: rgb(var(--glow-accent) / 0.3);
-    color: var(--color-fg);
+    background: var(--color-lime);
+    color: var(--color-on-accent);
   }
 
   ::-webkit-scrollbar {
@@ -92,23 +92,16 @@
     padding-inline: clamp(1.25rem, 4vw, 2.5rem);
   }
 
-  /* `// selected work` — mono, mint, lowercase. */
+  /* A short plain line above a heading. No code-comment slashes. */
   .eyebrow {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--text-eyebrow);
-    line-height: 1.2;
-    letter-spacing: 0.02em;
-    color: var(--color-accent);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-fg-muted);
   }
 
-  .eyebrow::before {
-    content: "// ";
-    /* Decorative: empty alt text so screen readers don't say "slash slash". */
-    content: "// " / "";
-    opacity: 0.7;
-  }
-
-  /* Small system label: mono, subtle. */
+  /* Tiny metadata: the one place the mono face is used. */
   .label {
     font-family: var(--font-mono);
     font-size: 0.75rem;
@@ -134,23 +127,45 @@
     background-size: 64px 64px;
   }
 
-  /* Display type for the hero and section statements. */
+  /* Display type for the hero and page titles: Unbounded at its heaviest. */
   .display {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 0.95;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1;
   }
 
   .section-title {
     font-family: var(--font-display);
-    font-weight: 500;
-    font-size: clamp(2.25rem, 4.5vw, 3.5rem);
-    letter-spacing: -0.035em;
-    line-height: 1;
+    font-weight: 700;
+    font-size: clamp(2.25rem, 6vw, 5rem);
+    letter-spacing: -0.03em;
+    line-height: 1.02;
   }
 
-  /* Card with a hairline that lights up mint on hover. */
+  .card-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 3.6vw, 3.25rem);
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+  }
+
+  /* Text filled with the blue-coral-lime gradient. */
+  .grad-text {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Hollow display type. */
+  .outline-text {
+    -webkit-text-stroke: 1.5px var(--color-fg);
+    color: transparent;
+  }
+
+  /* Card with a hairline that lights up on hover. */
   .glow-card {
     position: relative;
     border: 1px solid var(--color-line);
@@ -163,14 +178,11 @@
 
   .glow-card:hover,
   .glow-card:focus-within {
-    border-color: rgb(var(--glow-accent) / 0.45);
-    box-shadow:
-      0 0 0 1px rgb(var(--glow-accent) / 0.12),
-      0 20px 60px -30px rgb(var(--glow-accent) / 0.45);
+    border-color: rgb(var(--glow-accent) / 0.55);
     background: var(--color-raised);
   }
 
-  /* Mint hairline along the top edge of a media frame. */
+  /* Gradient hairline along the top edge of a media frame. */
   .edge-highlight {
     position: relative;
   }
@@ -181,32 +193,27 @@
     inset: 0 0 auto;
     height: 1px;
     z-index: 2;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgb(var(--glow-accent) / 0.75) 30%,
-      rgb(var(--glow-accent) / 0.75) 70%,
-      transparent
-    );
+    background: var(--grad);
   }
 
+  /* The lime status dot, pinging outward. */
   .pulse-dot {
-    position: relative;
     display: inline-block;
-    width: 8px;
-    height: 8px;
+    flex: none;
+    width: 9px;
+    height: 9px;
     border-radius: 999px;
-    background: var(--color-accent);
-    box-shadow: 0 0 12px rgb(var(--glow-accent) / 0.8);
+    background: var(--color-lime);
+    box-shadow: 0 0 0 0 var(--color-lime);
+    animation: ping 1.6s infinite;
   }
 
-  .pulse-dot::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--color-accent);
-    animation: pulse-ring 2s var(--ease-out-expo) infinite;
+  /* Frosted pill on top of the liquid: status lines, secondary buttons. */
+  .glass {
+    background: rgb(7 7 11 / 0.55);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgb(255 255 255 / 0.15);
   }
 
   .marquee {
@@ -234,14 +241,12 @@
   }
 }
 
-@keyframes pulse-ring {
-  0% {
-    transform: scale(1);
-    opacity: 0.7;
+@keyframes ping {
+  70% {
+    box-shadow: 0 0 0 10px rgb(215 255 58 / 0);
   }
   100% {
-    transform: scale(3);
-    opacity: 0;
+    box-shadow: 0 0 0 0 rgb(215 255 58 / 0);
   }
 }
 
