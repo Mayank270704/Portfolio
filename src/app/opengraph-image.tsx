@@ -1,51 +1,29 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 import { profile } from "@/data/profile";
 
 /**
- * The default share image, generated at build time: dark ground, name, role,
- * and a slice of the neural field. Applies to every route that does not
- * declare its own.
+ * The default share image, generated at build time: the hero's blue, coral
+ * and lime liquid as layered gradients, with the name in Unbounded and the
+ * role. Applies to every route that does not declare its own.
+ *
+ * Fonts are static WOFF files kept in `_og/` (a private folder, never a
+ * route): the image renderer reads neither WOFF2 nor variable fonts.
  */
 export const alt = `${profile.name}, ${profile.role}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Small deterministic PRNG, so the network is identical on every build. */
-function seeded(seed: number) {
-  let state = seed;
-  return () => {
-    state = (state * 1664525 + 1013904223) % 4294967296;
-    return state / 4294967296;
-  };
-}
+const font = (file: string) => readFile(path.join(process.cwd(), "src/app/_og", file));
 
-function network() {
-  const random = seeded(27);
-  // Nodes concentrate on the right, behind where the text is not.
-  const nodes = Array.from({ length: 64 }, () => ({
-    x: 470 + random() * 730,
-    y: random() * 630,
-  }));
-  const links: { x1: number; y1: number; x2: number; y2: number; o: number }[] = [];
-  for (let i = 0; i < nodes.length; i++) {
-    for (let j = i + 1; j < nodes.length; j++) {
-      const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
-      if (d < 130) {
-        links.push({
-          x1: nodes[i].x,
-          y1: nodes[i].y,
-          x2: nodes[j].x,
-          y2: nodes[j].y,
-          o: (1 - d / 130) * 0.45,
-        });
-      }
-    }
-  }
-  return { nodes, links };
-}
-
-export default function OpengraphImage() {
-  const { nodes, links } = network();
+export default async function OpengraphImage() {
+  const [unbounded, inter] = await Promise.all([
+    font("unbounded-latin-900.woff"),
+    font("inter-latin-500.woff"),
+  ]);
+  const parts = profile.name.split(" ");
+  const lines = [parts[0], parts[parts.length - 1]].map((part) => part.toUpperCase());
 
   return new ImageResponse(
     (
@@ -55,40 +33,41 @@ export default function OpengraphImage() {
           height: "100%",
           display: "flex",
           position: "relative",
-          background: "#07090c",
-          color: "#e8eef2",
+          background: "#07070b",
+          color: "#f4f4f8",
+          fontFamily: "Inter",
         }}
       >
-        <svg width="1200" height="630" viewBox="0 0 1200 630" style={{ position: "absolute", inset: 0 }}>
-          {links.map((link, index) => (
-            <line
-              key={index}
-              x1={link.x1}
-              y1={link.y1}
-              x2={link.x2}
-              y2={link.y2}
-              stroke={`rgba(125,249,196,${link.o.toFixed(3)})`}
-              strokeWidth="1.2"
-            />
-          ))}
-          {nodes.map((node, index) => (
-            <circle
-              key={index}
-              cx={node.x}
-              cy={node.y}
-              r={index % 9 === 0 ? 3.6 : 2.2}
-              fill={index % 9 === 0 ? "#c6ffe6" : "rgba(125,249,196,0.75)"}
-            />
-          ))}
+        {/* The liquid: heavily blurred blobs of the three brand colours, drawn
+            as SVG (the renderer takes one CSS gradient per box, not a stack). */}
+        <svg
+          width="1200"
+          height="630"
+          viewBox="0 0 1200 630"
+          style={{ position: "absolute", top: 0, left: 0 }}
+        >
+          <defs>
+            <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="70" />
+            </filter>
+          </defs>
+          <g filter="url(#blur)">
+            <ellipse cx="250" cy="120" rx="330" ry="230" fill="#3d5afe" />
+            <ellipse cx="820" cy="170" rx="300" ry="210" fill="#ff5a36" />
+            <ellipse cx="560" cy="360" rx="260" ry="150" fill="#3d5afe" opacity="0.7" />
+            <ellipse cx="1110" cy="500" rx="190" ry="150" fill="#d7ff3a" opacity="0.75" />
+            <ellipse cx="1080" cy="40" rx="200" ry="120" fill="#3d5afe" opacity="0.8" />
+          </g>
         </svg>
-
         <div
           style={{
             position: "absolute",
-            inset: 0,
+            top: 0,
+            left: 0,
+            width: "100%",
+            height: "100%",
             display: "flex",
-            background:
-              "linear-gradient(90deg, #07090c 0%, rgba(7,9,12,0.92) 42%, rgba(7,9,12,0.2) 75%, rgba(7,9,12,0) 100%)",
+            backgroundImage: "linear-gradient(180deg, rgba(7,7,11,0) 30%, rgba(7,7,11,0.92) 100%)",
           }}
         />
 
@@ -97,48 +76,37 @@ export default function OpengraphImage() {
             position: "relative",
             display: "flex",
             flexDirection: "column",
-            justifyContent: "space-between",
-            padding: "72px 80px",
+            justifyContent: "flex-end",
             width: "100%",
+            padding: "0 72px 64px",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 26, color: "#7df9c4" }}>
+          {lines.map((line) => (
             <div
-              style={{
-                width: 12,
-                height: 12,
-                borderRadius: 999,
-                background: "#7df9c4",
-                boxShadow: "0 0 16px #7df9c4",
-              }}
-            />
-            {`// ${profile.status}`}
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-            <div
+              key={line}
               style={{
                 display: "flex",
-                flexDirection: "column",
-                fontSize: 96,
-                fontWeight: 700,
-                lineHeight: 0.95,
+                fontFamily: "Unbounded",
+                fontSize: 128,
+                lineHeight: 1,
                 letterSpacing: "-0.04em",
               }}
             >
-              {profile.name.split(" ").map((word) => (
-                <span key={word}>{word}</span>
-              ))}
+              {line}
             </div>
-            <div style={{ display: "flex", fontSize: 36, color: "#7df9c4" }}>{profile.role}</div>
-          </div>
-
-          <div style={{ display: "flex", fontSize: 24, color: "#a9b4bc", maxWidth: 640 }}>
-            {profile.positioning}
+          ))}
+          <div style={{ display: "flex", marginTop: 28, fontSize: 40, color: "#d7ff3a" }}>
+            {profile.role}
           </div>
         </div>
       </div>
     ),
-    size,
+    {
+      ...size,
+      fonts: [
+        { name: "Unbounded", data: unbounded, weight: 900, style: "normal" },
+        { name: "Inter", data: inter, weight: 500, style: "normal" },
+      ],
+    },
   );
 }
