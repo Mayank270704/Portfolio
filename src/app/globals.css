@@ -379,18 +379,11 @@ html.motion-ready [data-reveal-armed] [data-reveal][data-reveal-visible] {
  * element) invisible for ~4s. `both` fill-mode applies the from-state before
  * the delay elapses, so nothing flashes. Gated on html.motion-ready, which the
  * inline script in <body> sets only when motion is allowed.
+ *
+ * The name itself is left out: it paints at full opacity on the first frame
+ * and scrambles in instead. Text that starts at opacity 0 isn't counted as
+ * painted, so a fade there pushed the page's LCP back to the scramble's end.
  */
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 0.5em, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes hero-fade-up {
   from {
     opacity: 0;
@@ -409,11 +402,6 @@ html.motion-ready [data-reveal-armed] [data-reveal][data-reveal-visible] {
   to {
     opacity: 1;
   }
-}
-
-html.motion-ready [data-hero-word] {
-  animation: hero-rise 1.1s var(--ease-out-expo) both;
-  animation-delay: calc(0.08s + var(--i, 0) * 60ms);
 }
 
 html.motion-ready [data-hero-fade] {
@@ -486,7 +474,6 @@ html.has-cursor textarea {
   }
 
   [data-reveal],
-  [data-hero-word],
   [data-hero-fade],
   [data-enter],
   [data-hero-portrait],

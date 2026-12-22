@@ -60,8 +60,12 @@ export function Hero({ portraitAvailable }: { portraitAvailable: boolean }) {
             className="display mt-[22px] text-[clamp(3.25rem,10.5vw,10.5rem)] [text-shadow:0_4px_60px_rgb(0_0_0/0.35)]"
           >
             {lines.map((line, index) => (
-              <span key={line} data-hero-word style={step(index)} className="block">
-                {/* Scrambles in on load, 250ms apart, and again on hover. */}
+              <span key={line} className="block">
+                {/*
+                  Scrambles in on load, 250ms apart, and again on hover. The
+                  scramble is the name's whole entrance: it paints at full
+                  opacity from the first frame, as the page's largest text.
+                */}
                 <ScrambleText text={line} delay={200 + index * 250} />
               </span>
             ))}
