@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { Project } from "@/data/projects";
+import type { CSSProperties } from "react";
+import { projectColor, type Project } from "@/data/projects";
 import { cn } from "@/lib/utils";
 
 function Pager({ project, direction }: { project: Project; direction: "previous" | "next" }) {
@@ -9,25 +10,26 @@ function Pager({ project, direction }: { project: Project; direction: "previous"
     <Link
       href={`/projects/${project.slug}`}
       rel={isNext ? "next" : "prev"}
-      className={cn(
-        "glow-card group flex min-h-48 flex-col justify-between gap-8 rounded-3xl p-7 sm:p-9",
-        isNext && "sm:items-end sm:text-right",
-      )}
+      data-cursor="grow"
+      // Each card carries its neighbour's colour, so the way on reads at a glance.
+      style={{ "--c": projectColor(project) } as CSSProperties}
+      className={cn("work-card group !min-h-48 gap-8", isNext && "sm:items-end sm:text-right")}
     >
-      <span className="flex items-center gap-3 font-mono text-[0.8125rem] text-fg-subtle transition-colors group-hover:text-accent">
+      <div data-blob aria-hidden />
+      <span className="flex items-center gap-3 font-semibold text-[var(--c-ink)]">
         {isNext ? null : (
           <span aria-hidden className="transition-transform duration-500 ease-out-expo group-hover:-translate-x-2">
             ←
           </span>
         )}
-        {isNext ? "next project" : "previous project"}
+        {isNext ? "Next project" : "Previous project"}
         {isNext ? (
           <span aria-hidden className="transition-transform duration-500 ease-out-expo group-hover:translate-x-2">
             →
           </span>
         ) : null}
       </span>
-      <span className="font-display text-[clamp(1.5rem,3vw,2.25rem)] font-medium leading-tight tracking-[-0.03em] text-fg transition-colors group-hover:text-accent">
+      <span className="font-display text-[clamp(1.5rem,3vw,2.25rem)] font-bold leading-tight tracking-[-0.02em] text-fg">
         {project.title}
       </span>
     </Link>
@@ -43,7 +45,7 @@ export function ProjectPager({ previous, next }: { previous: Project | null; nex
   if (!previous && !next) return null;
 
   return (
-    <nav aria-label="Project navigation" className="grid gap-4 sm:grid-cols-2">
+    <nav aria-label="Project navigation" className="grid gap-[22px] sm:grid-cols-2">
       {previous ? <Pager project={previous} direction="previous" /> : <span aria-hidden className="hidden sm:block" />}
       {next ? <Pager project={next} direction="next" /> : null}
     </nav>

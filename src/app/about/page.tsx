@@ -13,6 +13,7 @@ import { skillCategories } from "@/data/skills";
 import { hasPublicAsset } from "@/lib/assets";
 import { formatPeriod, joinMeta } from "@/lib/format";
 import { pageMetadata } from "@/lib/site";
+import type { CSSProperties } from "react";
 
 export const metadata: Metadata = pageMetadata({
   title: "About",
@@ -49,6 +50,9 @@ const experienceEntries: TimelineEntry[] = experience.map((entry) => ({
   current: entry.end === null,
 }));
 
+/** Each skill group lights up in its own colour on hover. */
+const GROUP_COLORS = ["#d7ff3a", "#ff5a36", "#7b8fff", "#b98cff", "#2ee6c5"];
+
 /**
  * No role yet, so the timeline ends on what is being looked for rather than on
  * an invented job. Taken from the profile's own availability line.
@@ -83,16 +87,13 @@ export default function AboutPage() {
             <Reveal>
               <div
                 data-reveal
-                className="edge-highlight relative isolate mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-3xl border border-line bg-surface lg:sticky lg:top-[calc(var(--header-h)+2rem)]"
+                className="relative isolate mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-[28px] border border-line lg:sticky lg:top-[calc(var(--header-h)+2rem)]"
+                style={{ background: "var(--liquid-fallback)" }}
               >
                 <div
                   aria-hidden
-                  className="hairline-grid absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black,transparent)]"
-                />
-                <div
-                  aria-hidden
-                  className="absolute inset-x-0 bottom-0 -z-10 h-3/4"
-                  style={{ background: "var(--portrait-halo)" }}
+                  className="absolute inset-x-0 bottom-0 -z-10 h-1/2"
+                  style={{ background: "linear-gradient(180deg, transparent, rgb(7 7 11 / 0.6))" }}
                 />
                 <Image
                   src={PORTRAIT_ASSET}
@@ -102,7 +103,6 @@ export default function AboutPage() {
                   preload
                   sizes="(max-width: 1024px) 28rem, 32vw"
                   className="object-contain object-bottom"
-                  style={{ filter: "drop-shadow(0 0 40px rgb(61 90 254 / 0.25))" }}
                 />
               </div>
             </Reveal>
@@ -114,7 +114,7 @@ export default function AboutPage() {
             </p>
 
             <div data-reveal className="flex flex-col gap-4">
-              <span className="label">what I build</span>
+              <span className="eyebrow">What I build</span>
               <ul className="border-t border-line">
                 {profile.focusAreas.map((area, index) => (
                   <li
@@ -124,7 +124,7 @@ export default function AboutPage() {
                     <span className="row-span-2 pt-0.5 font-mono text-xs text-fg-subtle">
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <h2 className="font-mono text-sm font-normal tracking-normal text-accent">
+                    <h2 className="text-lg text-lime">
                       {area.label}
                     </h2>
                     <p className="text-[0.9375rem] leading-relaxed text-fg-muted">{area.detail}</p>
@@ -135,22 +135,22 @@ export default function AboutPage() {
 
             <dl data-reveal className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
               <div className="flex flex-col gap-1.5 bg-surface p-5">
-                <dt className="label">role</dt>
+                <dt className="eyebrow">Role</dt>
                 <dd className="text-fg">{profile.roleLong}</dd>
               </div>
               {profile.location ? (
                 <div className="flex flex-col gap-1.5 bg-surface p-5">
-                  <dt className="label">based in</dt>
+                  <dt className="eyebrow">Based in</dt>
                   <dd className="text-fg">{profile.location}</dd>
                 </div>
               ) : null}
               <div className="flex flex-col gap-1.5 bg-surface p-5 sm:col-span-2">
-                <dt className="label">looking for</dt>
+                <dt className="eyebrow">Looking for</dt>
                 <dd className="flex flex-wrap gap-2 pt-1">
                   {profile.goals.map((goal) => (
                     <span
                       key={goal}
-                      className="rounded-full border border-accent/30 px-3 py-1 font-mono text-xs text-accent"
+                      className="rounded-full bg-lime px-3.5 py-1.5 text-sm font-semibold text-on-accent"
                     >
                       {goal}
                     </span>
@@ -167,7 +167,7 @@ export default function AboutPage() {
           <div data-reveal>
             <SectionHeading
               id="journey-heading"
-              eyebrow="timeline"
+              eyebrow="Timeline"
               title="Where I am, and where I'm headed"
             />
           </div>
@@ -182,29 +182,28 @@ export default function AboutPage() {
           <div data-reveal>
             <SectionHeading
               id="skills-heading"
-              eyebrow="skills"
+              eyebrow="Skills"
               title="The technical ground"
               lede="Taken straight from my resume, grouped by the layer each one belongs to."
             />
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            {skillCategories.map((category) => (
+            {skillCategories.map((category, index) => (
               <div
                 key={category.id}
                 data-reveal
-                className="glow-card flex flex-col gap-5 rounded-3xl p-6 sm:p-7"
+                style={{ "--c": GROUP_COLORS[index % GROUP_COLORS.length] } as CSSProperties}
+                className="flex flex-col gap-5 rounded-[28px] border border-line bg-surface p-6 transition-colors duration-300 hover:border-[var(--c)] sm:p-7"
               >
                 <div className="flex flex-col gap-1.5">
-                  <h3 className="font-mono text-sm font-medium tracking-normal text-accent">
-                    {category.title.toLowerCase()}
-                  </h3>
+                  <h3 className="text-xl text-[var(--c)]">{category.title}</h3>
                   <p className="text-sm text-fg-subtle">{category.summary}</p>
                 </div>
                 <ul className="flex flex-wrap gap-2">
                   {category.items.map((item) => (
                     <li
                       key={item}
-                      className="rounded-full border border-line-strong bg-void px-3.5 py-1.5 text-sm text-fg-muted transition-colors duration-300 hover:border-accent/60 hover:text-fg"
+                      className="rounded-full border border-line-strong bg-void px-3.5 py-1.5 text-sm text-fg-muted transition-colors duration-300 hover:border-[var(--c)] hover:bg-[var(--c)] hover:text-on-accent"
                     >
                       {item}
                     </li>
@@ -222,7 +221,7 @@ export default function AboutPage() {
             <div data-reveal>
               <SectionHeading
                 id="achievements-heading"
-                eyebrow="highlights"
+                eyebrow="Highlights"
                 title="Awards, competitions, and community"
               />
             </div>

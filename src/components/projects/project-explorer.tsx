@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ProjectRows } from "@/components/projects/project-rows";
+import { ProjectCards } from "@/components/projects/project-cards";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { Project } from "@/data/projects";
 import { cn } from "@/lib/utils";
@@ -28,7 +28,7 @@ export function ProjectExplorer({ projects }: { projects: Project[] }) {
   if (projects.length === 0) {
     return (
       <EmptyState
-        eyebrow="projects"
+        eyebrow="Projects"
         title="Case studies are being written up"
         body="They go live as each one is finished, so what you read here is the whole story or nothing."
       />
@@ -54,14 +54,14 @@ export function ProjectExplorer({ projects }: { projects: Project[] }) {
                     aria-controls={statusId}
                     onClick={() => setSelected(category)}
                     className={cn(
-                      "inline-flex h-9 items-center gap-2 rounded-full border px-4 font-mono text-[0.8125rem] transition-[background-color,border-color,color] duration-300",
+                      "inline-flex h-11 items-center gap-2 rounded-full border px-5 text-[0.9375rem] font-semibold transition-[border-color,color] duration-300",
                       active
-                        ? "border-accent bg-accent text-on-accent"
-                        : "border-line-strong text-fg-muted hover:border-accent/60 hover:text-accent",
+                        ? "border-transparent text-on-accent [background:var(--grad-soft)]"
+                        : "border-white/25 bg-void/50 text-fg hover:border-white/60",
                     )}
                   >
                     {category}
-                    <span className={cn("text-xs", active ? "text-on-accent/70" : "text-fg-subtle")}>
+                    <span className={cn("font-mono text-xs", active ? "text-on-accent" : "text-fg-subtle")}>
                       {count}
                     </span>
                   </button>
@@ -70,12 +70,12 @@ export function ProjectExplorer({ projects }: { projects: Project[] }) {
             })}
           </ul>
           <p id={statusId} role="status" className="label">
-            showing {visible.length} of {projects.length}
+            Showing {visible.length} of {projects.length}
           </p>
         </div>
       ) : null}
 
-      <ProjectRows key={selected} projects={visible} as="h2" />
+      <ProjectCards key={selected} projects={visible} as="h2" />
     </div>
   );
 }

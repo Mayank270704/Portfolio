@@ -61,6 +61,8 @@
   --shell-max: 77.5rem;
   --header-h: 4.5rem;
   --grad: linear-gradient(90deg, #3d5afe, #ff5a36, #d7ff3a);
+  /* The gradient lifted toward white, for fills that carry dark text (≥ 6:1 throughout). */
+  --grad-soft: linear-gradient(90deg, #8a9bff, #ff8c72, #e3ff75);
   /* The liquid hero's still image: shown while the shader boots, and instead of it without WebGL. */
   --liquid-fallback:
     radial-gradient(circle at 30% 40%, #3d5afe, transparent 50%),

@@ -19,7 +19,8 @@ export type TimelineEntry = {
 };
 
 /**
- * Education and experience on one mint 1px line, each entry a glowing node.
+ * Education and experience on one gradient line (blue, coral, lime, top to
+ * bottom), each entry a glowing lime node.
  * Every optional field is omitted rather than rendered empty.
  */
 export function Timeline({ entries }: { entries: TimelineEntry[] }) {
@@ -27,7 +28,8 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
     <ol className="relative flex flex-col">
       <span
         aria-hidden
-        className="absolute bottom-2 left-[5px] top-2 w-px bg-gradient-to-b from-accent/70 via-accent/30 to-transparent sm:left-[calc(10rem+2rem+5px)]"
+        className="absolute bottom-2 left-[4px] top-2 w-[3px] rounded-full sm:left-[calc(10rem+2rem+4px)]"
+        style={{ background: "linear-gradient(180deg, #3d5afe, #ff5a36, #d7ff3a)" }}
       />
       {entries.map((entry) => (
         <li
@@ -37,7 +39,7 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
           <span
             aria-hidden
             className={cn(
-              "absolute left-0 top-1.5 h-[11px] w-[11px] rounded-full border border-accent sm:left-[calc(10rem+2rem)]",
+              "absolute left-0 top-1.5 h-[11px] w-[11px] rounded-full border-2 border-lime sm:left-[calc(10rem+2rem)]",
               entry.current
                 ? "bg-accent shadow-[0_0_14px_rgb(215_255_58/0.9)]"
                 : "bg-void shadow-[0_0_12px_rgb(215_255_58/0.5)]",
@@ -69,7 +71,7 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
                 )}
               </h3>
               <p className="text-fg-muted">{entry.subtitle}</p>
-              {entry.meta ? <p className="font-mono text-xs text-accent/90">{entry.meta}</p> : null}
+              {entry.meta ? <p className="font-mono text-xs text-lime">{entry.meta}</p> : null}
             </div>
 
             {entry.summary ? (

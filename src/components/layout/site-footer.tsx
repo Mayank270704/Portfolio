@@ -5,12 +5,12 @@ import { liveContactChannels, profile } from "@/data/profile";
 export function SiteFooter() {
   return (
     <footer className="relative border-t border-line">
+      <div aria-hidden className="absolute inset-x-0 top-0 h-px" style={{ background: "var(--grad)" }} />
       <div className="shell flex flex-col gap-12 py-14">
         <div className="flex flex-col gap-10 md:flex-row md:justify-between">
           <div className="flex max-w-sm flex-col gap-4">
-            <Link href="/" className="flex items-center gap-1.5" aria-label={`${profile.name}, home`}>
-              <span className="font-display text-xl font-bold tracking-tight">{profile.initials}</span>
-              <span aria-hidden className="h-2 w-2 rounded-full bg-accent" />
+            <Link href="/" className="w-fit font-display text-xl font-bold tracking-tight" aria-label={`${profile.name}, home`}>
+              {profile.initials}
             </Link>
             <p className="text-sm leading-relaxed text-fg-muted">{profile.availability}</p>
           </div>
@@ -21,7 +21,7 @@ export function SiteFooter() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="font-mono text-[0.8125rem] lowercase text-fg-muted transition-colors hover:text-accent"
+                    className="font-medium text-fg-muted transition-colors hover:text-fg"
                   >
                     {item.title}
                   </Link>
@@ -32,8 +32,8 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-col gap-6 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="label">
-            &copy; {new Date().getFullYear()} {profile.name} · built with next.js
+          <p className="text-sm text-fg-muted">
+            &copy; {new Date().getFullYear()} {profile.name} · Built with Next.js and WebGL
           </p>
           <ul className="flex flex-wrap gap-6">
             {liveContactChannels.map((channel) => (
@@ -43,7 +43,7 @@ export function SiteFooter() {
                   {...(channel.id === "email"
                     ? {}
                     : { target: "_blank", rel: "noopener noreferrer" })}
-                  className="font-mono text-[0.8125rem] lowercase text-fg-subtle transition-colors hover:text-accent"
+                  className="text-sm font-semibold text-fg-muted transition-colors hover:text-lime"
                 >
                   {channel.label}
                 </a>

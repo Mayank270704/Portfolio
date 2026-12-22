@@ -35,7 +35,7 @@ export function ProjectToc({ items }: { items: TocItem[] }) {
 
   return (
     <nav aria-label="On this page" className="flex flex-col gap-4">
-      <span className="label">{"// contents"}</span>
+      <span className="eyebrow">Contents</span>
       <ol className="flex flex-col border-l border-line">
         {items.map((item, index) => {
           const current = item.id === active;
@@ -45,14 +45,14 @@ export function ProjectToc({ items }: { items: TocItem[] }) {
                 href={`#${item.id}`}
                 aria-current={current ? "location" : undefined}
                 className={cn(
-                  "-ml-px flex items-baseline gap-3 border-l py-2 pl-4 font-mono text-[0.8125rem] transition-colors duration-300",
+                  "-ml-px flex items-baseline gap-3 border-l-2 py-2 pl-4 text-[0.9375rem] font-medium transition-colors duration-300",
                   current
-                    ? "border-accent text-accent"
+                    ? "border-[var(--c,var(--color-lime))] text-fg"
                     : "border-transparent text-fg-subtle hover:text-fg",
                 )}
               >
-                <span className="text-xs opacity-70">{String(index + 1).padStart(2, "0")}</span>
-                {item.label.toLowerCase()}
+                <span className="font-mono text-xs text-fg-subtle">{String(index + 1).padStart(2, "0")}</span>
+                {item.label}
               </a>
             </li>
           );

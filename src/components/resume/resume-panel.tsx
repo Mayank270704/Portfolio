@@ -15,7 +15,7 @@ export function ResumePanel() {
   if (!available || !url) {
     return (
       <EmptyState
-        eyebrow="resume"
+        eyebrow="Resume"
         title="The downloadable resume is being finalised"
         body="Everything in the PDF is already on this page: education, experience, focus areas and the technical ground. The file will be linked here once it is ready."
       />
@@ -28,7 +28,7 @@ export function ResumePanel() {
     <div className="edge-highlight relative flex flex-col overflow-hidden rounded-3xl border border-line bg-surface">
       <div className="flex flex-col gap-6 p-7 sm:p-8">
         <div className="flex flex-col gap-3">
-          <span className="eyebrow">download</span>
+          <span className="eyebrow">Download</span>
           <h2 className="text-3xl tracking-[-0.03em]">Full resume</h2>
           {meta ? <p className="label">{meta}</p> : null}
         </div>

@@ -32,7 +32,7 @@ export default function SkillsPage() {
               className="grid gap-6 border-t border-line py-10 first:border-t-0 first:pt-0 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 lg:py-14"
             >
               <div className="flex gap-6">
-                <span className="mt-1.5 font-mono text-xs text-accent">
+                <span className="mt-2 font-mono text-xs text-lime">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <div className="flex flex-col gap-3">

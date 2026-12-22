@@ -11,16 +11,19 @@ import { ProjectGallery } from "@/components/projects/project-gallery";
 import { ProjectPager } from "@/components/projects/project-pager";
 import { ProjectToc, type TocItem } from "@/components/projects/project-toc";
 import { Reveal } from "@/components/motion/reveal";
+import { CountUp } from "@/components/motion/count-up";
 import {
   getProject,
   getProjectLinks,
   getProjectNeighbours,
   hasCaseStudy,
+  projectColor,
   projects,
   type ProjectSection,
   type ProjectStatus,
 } from "@/data/projects";
 import { pageMetadata } from "@/lib/site";
+import type { CSSProperties } from "react";
 
 /** Only published slugs resolve; anything else is a 404 rather than a shell page. */
 export const dynamicParams = false;
@@ -47,9 +50,9 @@ export async function generateMetadata({
 }
 
 const STATUS_LABEL: Record<ProjectStatus, string> = {
-  shipped: "shipped",
-  "in-progress": "in progress",
-  archived: "archived",
+  shipped: "Shipped",
+  "in-progress": "In progress",
+  archived: "Archived",
 };
 
 /** Every body section shares this frame: mono index, heading, then content. */
@@ -72,8 +75,8 @@ function BodySection({
       className="flex scroll-mt-[calc(var(--header-h)+2rem)] flex-col gap-6 border-t border-line pt-10 first:border-t-0 first:pt-0"
     >
       <div className="flex items-baseline gap-4">
-        <span className="font-mono text-xs text-accent">{String(index).padStart(2, "0")}</span>
-        <h2 id={`${id}-heading`} className="text-[clamp(1.75rem,3vw,2.25rem)] tracking-[-0.03em]">
+        <span className="font-mono text-xs text-[var(--c-ink)]">{String(index).padStart(2, "0")}</span>
+        <h2 id={`${id}-heading`} className="text-[clamp(1.75rem,3vw,2.5rem)] tracking-[-0.03em]">
           {title}
         </h2>
       </div>
@@ -90,7 +93,7 @@ function ProseBlocks({ sections }: { sections: ProjectSection[] }) {
           key={section.heading}
           className="flex flex-col gap-3 border-t border-line py-6 first:border-t-0 first:pt-0"
         >
-          <h3 className="font-mono text-sm font-medium tracking-normal text-accent">
+          <h3 className="font-sans text-base font-semibold tracking-normal text-[var(--c-ink)]">
             {section.heading}
           </h3>
           <p className="measure leading-relaxed text-fg-muted">{section.body}</p>
@@ -98,7 +101,7 @@ function ProseBlocks({ sections }: { sections: ProjectSection[] }) {
             <ul className="flex flex-col gap-2 pt-1">
               {section.bullets.map((bullet) => (
                 <li key={bullet} className="flex gap-3 text-[0.9375rem] leading-relaxed text-fg-muted">
-                  <span aria-hidden className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                  <span aria-hidden className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-[var(--c)]" />
                   {bullet}
                 </li>
               ))}
@@ -138,26 +141,30 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const indexOf = (id: string) => toc.findIndex((item) => item.id === id) + 1;
 
   const chips = [
-    project.role ? `role · ${project.role}` : null,
-    project.date ? `date · ${project.date}` : null,
-    project.status ? `status · ${STATUS_LABEL[project.status]}` : null,
+    project.role ? `Role · ${project.role}` : null,
+    project.date ? project.date : null,
+    project.status ? STATUS_LABEL[project.status] : null,
   ].filter((chip): chip is string => chip !== null);
 
+  const color = projectColor(project);
+
   return (
-    <>
+    // --c drives every accent on the page; --c-ink is the same colour lifted
+    // toward white for text (blue alone is too dark to read small).
+    <div style={{ "--c": color, "--c-ink": `color-mix(in oklab, ${color}, white 30%)` } as CSSProperties}>
       <PageHeader
         eyebrow="Project"
         title={project.title}
         lede={project.shortDescription}
+        tint={color}
         breadcrumb={
-          <p className="font-mono text-[0.8125rem] text-fg-subtle">
-            <span aria-hidden className="text-accent/70">{"// "}</span>
-            <Link href="/projects" className="text-accent transition-colors hover:text-accent-bright">
-              projects
+          <nav aria-label="Breadcrumb" className="text-[0.9375rem] font-semibold text-fg-muted">
+            <Link href="/projects" className="text-[var(--c-ink)] transition-colors hover:text-fg">
+              Projects
             </Link>
             <span aria-hidden> / </span>
-            <span className="text-fg-muted">{project.slug}</span>
-          </p>
+            <span>{project.category ?? project.title}</span>
+          </nav>
         }
       >
         <div className="flex flex-col gap-6">
@@ -165,12 +172,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <ul aria-label="Project details" className="flex flex-wrap gap-2">
               {chips.map((chip) => (
                 <li key={chip}>
-                  <Tag className="text-fg">{chip}</Tag>
+                  <Tag className="border-transparent bg-[var(--c-ink)] font-sans font-semibold text-on-accent">
+                    {chip}
+                  </Tag>
                 </li>
               ))}
               {stack.map((item) => (
                 <li key={item}>
-                  <Tag className="border-accent/25 text-accent">{item}</Tag>
+                  <Tag>{item}</Tag>
                 </li>
               ))}
             </ul>
@@ -216,7 +225,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           {!documented ? (
             <div data-reveal>
               <EmptyState
-                eyebrow="case study"
+                eyebrow="Case study"
                 title="This write-up is still being written"
                 body="The repository is public and is the most accurate record of the work right now. The full case study (problem, approach, architecture and stack) will follow here."
                 action={
@@ -267,9 +276,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                       {features.map((feature) => (
                         <li
                           key={feature}
-                          className="glow-card flex gap-4 rounded-2xl p-5 text-[0.9375rem] leading-relaxed text-fg-muted"
+                          className="flex gap-4 rounded-2xl border border-line bg-surface p-5 text-[0.9375rem] leading-relaxed text-fg-muted transition-colors duration-300 hover:border-[var(--c)]"
                         >
-                          <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent shadow-[0_0_8px_rgb(215_255_58/0.8)]" />
+                          <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--c)]" />
                           {feature}
                         </li>
                       ))}
@@ -279,11 +288,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
                 {metrics.length > 0 ? (
                   <BodySection id="metrics" index={indexOf("metrics")} title="Metrics">
-                    <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    <dl className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
                       {metrics.map((metric) => (
                         <div
                           key={metric.label}
-                          className="glow-card flex flex-col-reverse justify-end gap-3 rounded-2xl p-6"
+                          className="flex flex-col-reverse justify-end gap-3 border-t-2 border-[var(--c)] pt-5"
                         >
                           <dt className="flex flex-col gap-1">
                             <span className="text-sm text-fg-muted">{metric.label}</span>
@@ -291,8 +300,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                               <span className="text-xs leading-relaxed text-fg-subtle">{metric.note}</span>
                             ) : null}
                           </dt>
-                          <dd className="font-display text-[2.75rem] font-medium leading-none tracking-[-0.04em] text-accent tabular">
-                            {metric.value}
+                          <dd className="font-display text-[clamp(2.75rem,5vw,4rem)] font-bold leading-none tracking-[-0.03em] text-[var(--c-ink)] tabular">
+                            <CountUp value={metric.value} />
                           </dd>
                         </div>
                       ))}
@@ -314,17 +323,17 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <div>
               <Link
                 href="/projects"
-                className="group inline-flex items-center gap-2 font-mono text-sm text-fg-muted transition-colors hover:text-accent"
+                className="group inline-flex items-center gap-2 font-semibold text-fg-muted transition-colors hover:text-fg"
               >
                 <span aria-hidden className="transition-transform duration-300 group-hover:-translate-x-1">
                   ←
                 </span>
-                all projects
+                All projects
               </Link>
             </div>
           </div>
         </Reveal>
       </Section>
-    </>
+    </div>
   );
 }
