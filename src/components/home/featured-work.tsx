@@ -1,9 +1,7 @@
-import { Section } from "@/components/layout/section";
 import { Button } from "@/components/ui/button";
-import { SectionHeading } from "@/components/ui/section-heading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Reveal } from "@/components/motion/reveal";
-import { ProjectRows } from "@/components/projects/project-rows";
+import { ProjectCards } from "@/components/projects/project-cards";
 import type { Project } from "@/data/projects";
 
 /** The homepage carries at most this many case studies. */
@@ -13,34 +11,33 @@ export function FeaturedWork({ projects }: { projects: Project[] }) {
   const featured = projects.slice(0, FEATURED_LIMIT);
 
   return (
-    <Section id="work" labelledBy="work-heading" className="scroll-mt-[var(--header-h)]">
-      <Reveal className="flex flex-col gap-12">
-        <div data-reveal>
-          <SectionHeading
-            id="work-heading"
-            eyebrow="selected work"
-            title="Systems I've built"
-            lede="Applied LLMs, retrieval and machine learning, each one with its problem, approach and stack written up."
-            action={
-              <Button href="/projects" variant="outline" size="sm">
-                All projects
-              </Button>
-            }
-          />
+    <section id="work" aria-labelledby="work-heading" className="shell scroll-mt-[var(--header-h)]">
+      <Reveal className="flex flex-col">
+        <div data-reveal className="mb-9 mt-24 flex flex-wrap items-end justify-between gap-5">
+          <h2 id="work-heading" className="section-title">
+            Selected work
+          </h2>
+          <p className="max-w-[24rem] text-fg-muted">
+            LLM, retrieval and ML systems, from the data pipeline to the interface people use.
+          </p>
         </div>
 
-        <div data-reveal>
-          {featured.length > 0 ? (
-            <ProjectRows projects={featured} />
-          ) : (
-            <EmptyState
-              eyebrow="selected work"
-              title="Case studies are being written up"
-              body="They go live as each one is finished, so what you read here is the whole story or nothing."
-            />
-          )}
+        {featured.length > 0 ? (
+          <ProjectCards projects={featured} />
+        ) : (
+          <EmptyState
+            eyebrow="Selected work"
+            title="Case studies are being written up"
+            body="They go live as each one is finished, so what you read here is the whole story or nothing."
+          />
+        )}
+
+        <div data-reveal className="mt-10 flex justify-center">
+          <Button href="/projects" variant="outline">
+            All projects
+          </Button>
         </div>
       </Reveal>
-    </Section>
+    </section>
   );
 }

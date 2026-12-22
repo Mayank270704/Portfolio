@@ -1,34 +1,33 @@
 import { Hero } from "@/components/home/hero";
-import { StatsStrip, type Stat } from "@/components/home/stats-strip";
-import { AboutTeaser } from "@/components/home/about-teaser";
-import { TechWall } from "@/components/home/tech-wall";
+import { SkillsMarquee } from "@/components/home/skills-marquee";
+import { Stats, type Stat } from "@/components/home/stats";
 import { FeaturedWork } from "@/components/home/featured-work";
+import { AboutTeaser } from "@/components/home/about-teaser";
 import { CertificatesPreview } from "@/components/home/certificates-preview";
 import { ContactCta } from "@/components/home/contact-cta";
-import { featuredProjects, projects } from "@/data/projects";
+import { featuredProjects, hasWrittenCaseStudy, projects } from "@/data/projects";
 import { certificates } from "@/data/certificates";
 import { education } from "@/data/education";
 import { PORTRAIT_ASSET } from "@/data/profile";
 import { hasPublicAsset } from "@/lib/assets";
 
-/** Every figure is computed from the data files; nothing here is typed in by hand. */
+/**
+ * Every figure is computed from the data files; nothing here is typed in by
+ * hand. `projects` holds only published projects, so the counts match what
+ * the site actually shows.
+ */
 function buildStats(): Stat[] {
   const degree = education[0];
   const stats: Stat[] = [
-    {
-      // `projects` holds only published projects, so this matches what the
-      // site actually shows.
-      value: projects.filter((project) => project.github).length,
-      label: "AI projects on GitHub",
-    },
-    { value: certificates.length, label: "certifications" },
-    { value: "RAG", label: "LLMs, embeddings, agents" },
+    { value: projects.length, label: "AI projects" },
+    { value: certificates.length, label: "Certifications" },
+    { value: projects.filter(hasWrittenCaseStudy).length, label: "Case studies written" },
   ];
 
-  if (degree) {
+  if (degree?.specialisationShort) {
     stats.push({
-      value: degree.abbreviation ?? degree.program,
-      label: `${degree.program.split(",")[0]}, ${degree.start}–${degree.end ?? "present"}`,
+      value: degree.specialisationShort,
+      label: `CSE specialisation, ${degree.institutionShort ?? degree.institution}`,
     });
   }
 
@@ -47,10 +46,10 @@ export default function HomePage() {
   return (
     <>
       <Hero portraitAvailable={portraitAvailable} />
-      <StatsStrip stats={buildStats()} />
-      <AboutTeaser />
-      <TechWall />
+      <SkillsMarquee />
+      <Stats stats={buildStats()} />
       <FeaturedWork projects={highlights} />
+      <AboutTeaser />
       <CertificatesPreview />
       <ContactCta />
     </>

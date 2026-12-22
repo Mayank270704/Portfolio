@@ -22,7 +22,7 @@ export function CertificatesPreview() {
         <div data-reveal className="shell">
           <SectionHeading
             id="certificates-heading"
-            eyebrow="certifications"
+            eyebrow="Certifications"
             title="Certified, and checkable"
             lede="Each credential links to the certificate itself."
             action={

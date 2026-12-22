@@ -20,7 +20,7 @@ export function CertificateCard({ certificate, compact = false, as: Heading = "h
   const artwork = compact ? null : (certificate.image ?? null);
 
   return (
-    <article className="glow-card group flex h-full flex-col overflow-hidden rounded-[1.25rem]">
+    <article className="grad-border group relative flex h-full flex-col overflow-hidden rounded-[1.25rem] transition-[background] duration-300">
       {artwork ? (
         <div className="relative aspect-[16/10] overflow-hidden border-b border-line bg-well">
           <Image
@@ -38,7 +38,7 @@ export function CertificateCard({ certificate, compact = false, as: Heading = "h
         <div className="flex items-start justify-between gap-4">
           <span
             aria-hidden
-            className="flex h-11 min-w-11 items-center justify-center rounded-xl border border-line-strong bg-void px-2 font-mono text-[0.6875rem] font-medium tracking-wide text-accent transition-colors duration-300 group-hover:border-accent/60"
+            className="flex h-11 min-w-11 items-center justify-center rounded-xl bg-void px-2 font-display text-[0.6875rem] font-bold tracking-wide text-lime"
           >
             {certificate.mark}
           </span>
@@ -51,7 +51,7 @@ export function CertificateCard({ certificate, compact = false, as: Heading = "h
           <Heading className={cn("leading-snug", compact ? "text-lg" : "text-xl")}>
             {certificate.title}
           </Heading>
-          <p className="font-mono text-xs text-fg-subtle">{certificate.issuer}</p>
+          <p className="text-sm text-fg-muted">{certificate.issuer}</p>
         </div>
 
         {!compact && certificate.description ? (
@@ -72,9 +72,9 @@ export function CertificateCard({ certificate, compact = false, as: Heading = "h
               href={certificate.credentialUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-[0.8125rem] text-accent transition-colors hover:text-accent-bright"
+              className="text-sm font-semibold text-lime transition-colors hover:text-accent-bright"
             >
-              verify ↗<span className="sr-only"> {certificate.title} with the issuer</span>
+              Verify ↗<span className="sr-only"> {certificate.title} with the issuer</span>
             </a>
           ) : null}
           {certificate.documentUrl ? (
@@ -83,13 +83,13 @@ export function CertificateCard({ certificate, compact = false, as: Heading = "h
               target="_blank"
               rel="noopener noreferrer"
               className={cn(
-                "font-mono text-[0.8125rem] transition-colors",
+                "text-sm font-semibold transition-colors",
                 certificate.credentialUrl
                   ? "text-fg-muted hover:text-fg"
-                  : "text-accent hover:text-accent-bright",
+                  : "text-lime hover:text-accent-bright",
               )}
             >
-              view pdf ↗<span className="sr-only"> {certificate.title} certificate</span>
+              View PDF ↗<span className="sr-only"> {certificate.title} certificate</span>
             </a>
           ) : null}
           {certificate.credentialId ? (

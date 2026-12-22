@@ -30,6 +30,11 @@ export type Project = {
   /** One or two sentences. Used on cards, the case-study lede, and metadata. */
   shortDescription?: string;
   category?: string;
+  /**
+   * The project's signal colour: card blob, spotlight and border, category
+   * pill, case-study band and metrics. Any CSS colour; defaults to lime.
+   */
+  color?: string;
   role?: string;
   /** Free-form, e.g. `"Feb 2026"`. */
   date?: string;
@@ -88,6 +93,7 @@ export const allProjects: Project[] = [
   {
     slug: "ai-interview-intelligence-assessment-platform",
     title: "AI Interview Intelligence Assessment Platform",
+    color: "#d7ff3a",
     shortDescription:
       "An adaptive interview platform that reads a candidate's resume and runs a live interview, generating every question at runtime from the resume, the conversation so far and what the candidate has actually shown.",
     category: "Applied LLMs",
@@ -146,6 +152,7 @@ export const allProjects: Project[] = [
   {
     slug: "lologpt",
     title: "LoloGPT",
+    color: "#b98cff",
     featured: true,
     published: false,
     github: "https://github.com/Mayank270704/lologpt",
@@ -153,6 +160,7 @@ export const allProjects: Project[] = [
   {
     slug: "ai-task-planner",
     title: "AI Task Planner",
+    color: "#ff5a36",
     shortDescription:
       "An AI-powered software engineering agent that turns a natural-language project idea into a complete implementation plan and production-ready code.",
     category: "Applied LLMs",
@@ -192,6 +200,7 @@ export const allProjects: Project[] = [
   {
     slug: "ai-powered-pdf-reader",
     title: "AI-Powered PDF Reader",
+    color: "#3d5afe",
     shortDescription:
       "A document Q&A system built on retrieval-augmented generation: answers come only from passages retrieved from your PDFs, cite the document and page, and the system abstains when the evidence is too weak.",
     category: "RAG",
@@ -257,6 +266,7 @@ export const allProjects: Project[] = [
   {
     slug: "music-recommendation-system",
     title: "Music Recommendation System",
+    color: "#2ee6c5",
     category: "Machine Learning",
     featured: true,
     published: false,
@@ -266,6 +276,17 @@ export const allProjects: Project[] = [
 
 /** What the site shows. Everything below reads this, never `allProjects`. */
 export const projects = allProjects.filter((project) => project.published !== false);
+
+export const DEFAULT_PROJECT_COLOR = "#d7ff3a";
+
+export function projectColor(project: Pick<Project, "color">): string {
+  return project.color ?? DEFAULT_PROJECT_COLOR;
+}
+
+/** A fully written case study: at least a problem and an approach. Used for the home stats. */
+export function hasWrittenCaseStudy(project: Project): boolean {
+  return Boolean(project.problem && project.approach);
+}
 
 export const featuredProjects = projects.filter((project) => project.featured);
 

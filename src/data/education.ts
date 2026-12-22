@@ -5,6 +5,9 @@ export type EducationEntry = {
   specialisation: string | null;
   /** Compact form for stat tiles, e.g. `"CSE · AI"`. */
   abbreviation?: string;
+  /** Short forms for the home stats, e.g. `"AI"` and `"KIET"`. */
+  specialisationShort?: string;
+  institutionShort?: string;
   location: string | null;
   start: string;
   /** `null` while ongoing. */
@@ -24,6 +27,8 @@ export const education: EducationEntry[] = [
     program: "B.Tech, Computer Science and Engineering",
     specialisation: "Artificial Intelligence",
     abbreviation: "CSE · AI",
+    specialisationShort: "AI",
+    institutionShort: "KIET",
     location: "Ghaziabad, Uttar Pradesh",
     start: "2023",
     end: "2027",

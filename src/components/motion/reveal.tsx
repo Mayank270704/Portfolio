@@ -16,6 +16,8 @@ const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffec
 
 /**
  * Fades its `[data-reveal]` children up the first time they scroll into view.
+ * Each one waits `delay + index × stagger`, or `delay + data-reveal-delay`
+ * when it sets that attribute.
  *
  * Content is visible by default, in the server HTML and before hydration. A
  * block is only "armed" (hidden, waiting to be revealed) if it starts below
@@ -53,7 +55,9 @@ export function Reveal({
         }
         observer.disconnect();
         targets.forEach((node, index) => {
-          node.style.transitionDelay = `${delay + index * stagger}s`;
+          // A target can set its own offset (cards stagger odd/even, not in sequence).
+          const own = node.dataset.revealDelay;
+          node.style.transitionDelay = `${delay + (own !== undefined ? Number(own) : index * stagger)}s`;
           node.setAttribute("data-reveal-visible", "");
         });
       },

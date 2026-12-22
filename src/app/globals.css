@@ -216,15 +216,117 @@
     border: 1px solid rgb(255 255 255 / 0.15);
   }
 
-  .marquee {
+  /*
+   * Project card. `--c` is the project's colour; `--c-ink` is the same colour
+   * lifted toward white so text and pills drawn in it stay legible (blue on
+   * the ground alone is only 3.9:1).
+   */
+  .work-card {
+    --c-ink: color-mix(in oklab, var(--c, var(--color-lime)), white 30%);
+    position: relative;
+    isolation: isolate;
     display: flex;
-    width: max-content;
-    animation: marquee 48s linear infinite;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 380px;
+    padding: clamp(1.625rem, 3vw, 2.125rem);
+    overflow: hidden;
+    border-radius: 28px;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    transform-style: preserve-3d;
+    transition:
+      transform 0.25s ease,
+      border-color 0.3s;
   }
 
-  .marquee:hover {
-    animation-play-state: paused;
+  .work-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(520px circle at var(--x, 50%) var(--y, 50%), var(--c), transparent 55%);
+    opacity: 0;
+    transition: opacity 0.35s;
   }
+
+  .work-card:hover::before {
+    opacity: 0.55;
+  }
+
+  .work-card:hover,
+  .work-card:focus-visible {
+    border-color: var(--c);
+  }
+
+  .work-card [data-blob] {
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    z-index: -1;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: var(--c);
+    filter: blur(70px);
+    opacity: 0.35;
+    transition: transform 0.6s;
+  }
+
+  .work-card:hover [data-blob] {
+    transform: scale(1.4) translate(-30px, 30px);
+  }
+
+  .work-card [data-go] svg {
+    transition: transform 0.3s;
+  }
+
+  .work-card:hover [data-go] svg {
+    transform: translate(4px, -4px);
+  }
+
+  /*
+   * A hairline border that turns into the brand gradient on hover, keeping
+   * the rounded corners (border-image would square them off).
+   */
+  .grad-border {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+      linear-gradient(var(--color-line), var(--color-line)) border-box;
+  }
+
+  .grad-border:hover,
+  .grad-border:focus-within {
+    background:
+      linear-gradient(var(--color-raised), var(--color-raised)) padding-box,
+      var(--grad) border-box;
+  }
+
+  /*
+   * The giant "Let's talk": an outline that fills with the gradient, swept in
+   * from the left, on hover or focus.
+   */
+  .big-cta {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(3.5rem, 14vw, 13.75rem);
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+    -webkit-text-stroke: 2px var(--color-fg);
+    color: transparent;
+    background: var(--grad) 0 0 / 0% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition: background-size 0.7s var(--ease-out-soft);
+  }
+
+  .big-cta:hover,
+  .big-cta:focus-visible {
+    background-size: 100% 100%;
+  }
+
 }
 
 @layer utilities {
@@ -247,12 +349,6 @@
   }
   100% {
     box-shadow: 0 0 0 0 rgb(215 255 58 / 0);
-  }
-}
-
-@keyframes marquee {
-  to {
-    transform: translate3d(-50%, 0, 0);
   }
 }
 
@@ -397,10 +493,6 @@ html.has-cursor textarea {
   #mobile-navigation[data-open="true"] [data-menu-item] {
     opacity: 1 !important;
     transform: none !important;
-  }
-
-  .marquee {
-    animation: none;
   }
 
   *,
