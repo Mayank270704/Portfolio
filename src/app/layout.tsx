@@ -4,6 +4,7 @@ import { SiteBackground } from "@/components/background/site-background";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SkipLink } from "@/components/layout/skip-link";
+import { ScrollProgress } from "@/components/layout/scroll-progress";
 import { SmoothScroll } from "@/components/providers/smooth-scroll";
 import { CustomCursor } from "@/components/motion/custom-cursor";
 import { StructuredData } from "@/components/seo/structured-data";
@@ -99,6 +100,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteBackground />
         <SmoothScroll />
         <CustomCursor />
+        <ScrollProgress />
         <SiteHeader />
         <main id="main" className="relative">
           {children}

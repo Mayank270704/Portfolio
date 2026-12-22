@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { headerNavigation } from "@/data/navigation";
@@ -9,122 +9,72 @@ import { MobileNav } from "@/components/layout/mobile-nav";
 import { useActiveRoute } from "@/hooks/use-active-route";
 import { cn } from "@/lib/utils";
 
-/** Past this many pixels the header picks up its glass background. */
-const SCROLLED_AT = 40;
-
+/**
+ * A transparent fixed bar drawn in white with `mix-blend-mode: difference`:
+ * it inverts whatever scrolls under it, so it stays readable over the liquid,
+ * over light content and over the ground without a background of its own.
+ *
+ * The blend only works if the blended element is the fixed layer itself, so
+ * the mobile menu is rendered beside it rather than inside it (inside, the
+ * full-screen panel would be inverted too).
+ */
 export function SiteHeader() {
   const pathname = usePathname();
   const isActive = useActiveRoute();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    let frame = 0;
-    const read = () => {
-      frame = 0;
-      setScrolled(window.scrollY > SCROLLED_AT);
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(read);
-    };
-    read();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
-      <div
-        className={cn(
-          "border-b transition-[background-color,border-color,backdrop-filter] duration-500",
-          scrolled
-            ? "border-line bg-void/70 backdrop-blur-[12px]"
-            : "border-transparent bg-transparent",
-        )}
-      >
-        <div className="shell flex h-[var(--header-h)] items-center justify-between gap-6">
+    <>
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 text-white mix-blend-difference">
+        <div className="flex h-[var(--header-h)] items-center justify-between gap-6 px-5 sm:px-7">
           <Link
             href="/"
             aria-current={pathname === "/" ? "page" : undefined}
             aria-label={`${profile.name}, home`}
-            className="group flex items-center gap-1.5"
+            className="pointer-events-auto font-display text-xl font-bold tracking-tight"
           >
-            <span className="font-display text-xl font-bold tracking-tight text-fg">
-              {profile.initials}
-            </span>
-            <span
-              aria-hidden
-              className="h-2 w-2 rounded-full bg-accent shadow-[0_0_12px_rgb(215_255_58/0.8)] transition-transform duration-500 group-hover:scale-150"
-            />
+            {profile.initials}
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-6">
-            <nav aria-label="Primary" className="hidden md:block">
-              <ul className="flex items-center gap-1">
-                {headerNavigation.map((item) => {
-                  const active = isActive(item.href);
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        aria-current={active ? "page" : undefined}
-                        className={cn(
-                          "group relative rounded-full px-3 py-2 font-mono text-[0.8125rem] transition-colors duration-300",
-                          active ? "text-accent" : "text-fg-muted hover:text-fg",
-                        )}
-                      >
-                        <span
-                          aria-hidden
-                          className={cn(
-                            "mr-1 text-accent transition-opacity duration-300",
-                            active ? "opacity-100" : "opacity-0 group-hover:opacity-100",
-                          )}
-                        >
-                          /
-                        </span>
-                        {item.short}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
+          <nav aria-label="Primary" className="pointer-events-auto hidden md:block">
+            <ul className="flex items-center gap-[26px]">
+              {headerNavigation.map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "relative py-2 font-medium after:absolute after:inset-x-0 after:bottom-1 after:h-px after:origin-left after:bg-current after:transition-transform after:duration-300",
+                        active ? "after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100",
+                      )}
+                    >
+                      {item.short}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
 
-            <Link
-              href="/contact"
-              aria-current={isActive("/contact") ? "page" : undefined}
-              className="hidden h-9 items-center rounded-full bg-accent px-4 font-mono text-[0.8125rem] font-medium text-on-accent transition-[background-color,box-shadow] duration-300 hover:bg-accent-bright hover:shadow-[var(--shadow-accent)] sm:inline-flex"
-            >
-              contact
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              aria-label="Open menu"
-              aria-expanded={open}
-              aria-controls="mobile-navigation"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-line-strong text-fg-muted transition-colors hover:border-accent/60 hover:text-fg md:hidden"
-            >
-              <span aria-hidden className="flex flex-col items-end gap-[5px]">
-                <span className="block h-px w-4 bg-current" />
-                <span className="block h-px w-2.5 bg-current" />
-              </span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={open}
+            aria-controls="mobile-navigation"
+            className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/50 md:hidden"
+          >
+            <span aria-hidden className="flex flex-col items-end gap-[5px]">
+              <span className="block h-px w-4 bg-current" />
+              <span className="block h-px w-2.5 bg-current" />
+            </span>
+          </button>
         </div>
-      </div>
-
-      <div
-        aria-hidden
-        className="h-px origin-left bg-accent/70"
-        style={{ transform: "scaleX(var(--scroll-progress, 0))" }}
-      />
+      </header>
 
       <MobileNav open={open} onClose={() => setOpen(false)} />
-    </header>
+    </>
   );
 }

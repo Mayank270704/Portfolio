@@ -89,21 +89,22 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Site navigation"
-      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-void md:hidden"
+      className="fixed inset-0 z-[55] flex flex-col overflow-hidden bg-void md:hidden"
     >
       <div
         aria-hidden
-        className="hairline-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(80%_60%_at_100%_0%,black,transparent)]"
+        className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full opacity-60 blur-[70px]"
+        style={{ background: "var(--grad)" }}
       />
 
       <div className="shell relative flex h-[var(--header-h)] shrink-0 items-center justify-between">
-        <span className="label">{"// menu"}</span>
+        <span className="font-display text-xl font-bold tracking-tight">Menu</span>
         <button
           ref={closeRef}
           type="button"
           onClick={onClose}
           aria-label="Close menu"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-line-strong text-fg-muted transition-colors hover:border-accent/60 hover:text-fg"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-fg transition-colors hover:border-white/60"
         >
           <span aria-hidden className="relative block h-4 w-4">
             <span className="absolute left-0 top-1/2 block h-px w-4 rotate-45 bg-current" />
@@ -130,8 +131,8 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
                   <span className="font-mono text-xs text-fg-subtle">{item.index}</span>
                   <span
                     className={cn(
-                      "font-display text-[2rem] font-medium leading-none tracking-tight transition-colors",
-                      active ? "text-accent" : "text-fg group-hover:text-accent",
+                      "font-display text-[2rem] font-bold leading-none tracking-tight transition-colors",
+                      active ? "text-lime" : "text-fg group-hover:text-lime",
                     )}
                   >
                     {item.title}
@@ -156,7 +157,7 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
                   {...(channel.id === "email"
                     ? {}
                     : { target: "_blank", rel: "noopener noreferrer" })}
-                  className="font-mono text-[0.8125rem] lowercase text-accent hover:text-accent-bright"
+                  className="font-semibold text-lime hover:text-accent-bright"
                 >
                   {channel.label}
                 </a>

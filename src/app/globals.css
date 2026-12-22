@@ -205,7 +205,7 @@
     border-radius: 999px;
     background: var(--color-lime);
     box-shadow: 0 0 0 0 var(--color-lime);
-    animation: ping 1.6s infinite;
+    animation: status-ping 1.6s infinite;
   }
 
   /* Frosted pill on top of the liquid: status lines, secondary buttons. */
@@ -241,7 +241,7 @@
   }
 }
 
-@keyframes ping {
+@keyframes status-ping {
   70% {
     box-shadow: 0 0 0 10px rgb(215 255 58 / 0);
   }
@@ -262,10 +262,10 @@
  */
 html.motion-ready [data-reveal-armed] [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 24px, 0);
+  transform: translate3d(0, 40px, 0);
   transition:
-    opacity 0.9s var(--ease-out-expo),
-    transform 0.9s var(--ease-out-expo);
+    opacity 0.9s var(--ease-out-soft),
+    transform 0.9s var(--ease-out-soft);
   will-change: opacity, transform;
 }
 

@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { Magnetic } from "@/components/motion/magnetic";
+import { ScrambleText } from "@/components/motion/scramble-text";
+import { WordRotator } from "@/components/motion/word-rotator";
 import { Portrait } from "@/components/home/portrait";
 import { LiquidBackdrop } from "@/components/background/liquid-backdrop";
 import { heroRotator, profile } from "@/data/profile";
@@ -53,7 +55,8 @@ export function Hero({ portraitAvailable }: { portraitAvailable: boolean }) {
           >
             {lines.map((line, index) => (
               <span key={line} data-hero-word style={step(index)} className="block">
-                {line}
+                {/* Scrambles in on load, 250ms apart, and again on hover. */}
+                <ScrambleText text={line} delay={200 + index * 250} />
               </span>
             ))}
           </h1>
@@ -64,8 +67,8 @@ export function Hero({ portraitAvailable }: { portraitAvailable: boolean }) {
               style={step(1)}
               className="max-w-[35rem] text-[clamp(1.125rem,2vw,1.4375rem)] font-medium leading-snug"
             >
-              AI/ML engineer building <span className="text-lime">{heroRotator[0]}</span> that actually
-              ship.
+              AI/ML engineer building <WordRotator words={heroRotator} className="text-lime" /> that
+              actually ship.
             </p>
 
             <div data-hero-fade style={step(2)} className="flex flex-wrap gap-3.5">
