@@ -22,10 +22,13 @@ const sans = Inter({
   variable: "--font-inter",
   display: "swap",
 });
+// Tiny metadata only, never above-the-fold content: not worth a preload
+// competing with the display face on a slow connection.
 const mono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono-code",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

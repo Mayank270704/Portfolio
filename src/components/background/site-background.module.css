@@ -1,6 +1,6 @@
 /*
  * Static ground: a faint grain plus a radial vignette. Nothing here animates —
- * the hero's neural field carries the motion, and a fixed full-viewport layer
+ * the hero's liquid shader carries the motion, and a fixed full-viewport layer
  * that repaints on scroll would cost more than it adds.
  */
 .root {
